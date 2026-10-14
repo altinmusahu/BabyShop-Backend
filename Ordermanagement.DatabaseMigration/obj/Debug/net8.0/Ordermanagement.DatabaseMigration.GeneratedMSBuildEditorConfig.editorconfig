@@ -8,6 +8,6 @@ build_property.PlatformNeutralAssembly =
 build_property.EnforceExtendedAnalyzerRules = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = Ordermanagement.DatabaseMigration
-build_property.ProjectDir = C:\Users\altin\Source\Repos\altinmusahu\Ordermanagement\Ordermanagement.DatabaseMigration\
+build_property.ProjectDir = C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.DatabaseMigration\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
