@@ -6,4 +6,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="Dto\" />
+    <Folder Include="Entities\" />
+    <Folder Include="Extensions\" />
+    <Folder Include="Utils\" />
+    <Folder Include="Settings\" />
+    <Folder Include="Pagination\" />
+  </ItemGroup>
+
 </Project>

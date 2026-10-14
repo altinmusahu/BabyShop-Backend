@@ -6,4 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="Clients\" />
+    <Folder Include="Data\" />
+    <Folder Include="DatabaseSetUp\" />
+  </ItemGroup>
+
 </Project>

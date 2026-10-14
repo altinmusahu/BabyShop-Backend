@@ -3,17 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.8.34227.203
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ordermanagement.Api", "Ordermanagement\Ordermanagement.Api.csproj", "{4F91CD4A-2E15-4C6E-855C-F0F398F8FADF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Ordermanagement.Application", "Ordermanagement.Application\Ordermanagement.Application.csproj", "{7C42FC4C-7AAB-4379-AE40-04FBB341E413}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ordermanagement.Application", "Ordermanagement.Application\Ordermanagement.Application.csproj", "{7C42FC4C-7AAB-4379-AE40-04FBB341E413}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Ordermanagement.CommonApi", "Ordermanagement.CommonApi\Ordermanagement.CommonApi.csproj", "{4BDB2D2D-A353-48DE-BFC9-1D73D8040BB8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ordermanagement.CommonApi", "Ordermanagement.CommonApi\Ordermanagement.CommonApi.csproj", "{4BDB2D2D-A353-48DE-BFC9-1D73D8040BB8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Ordermanagement.DatabaseMigration", "Ordermanagement.DatabaseMigration\Ordermanagement.DatabaseMigration.csproj", "{F634B1DD-A2A2-47AB-BF2F-3F2FB16C5E9E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ordermanagement.DatabaseMigration", "Ordermanagement.DatabaseMigration\Ordermanagement.DatabaseMigration.csproj", "{F634B1DD-A2A2-47AB-BF2F-3F2FB16C5E9E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Ordermanagement.Infrastructure", "Ordermanagement.Infrastructure\Ordermanagement.Infrastructure.csproj", "{7C789CB6-467D-4EA2-AEE7-4D88126E0CF5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ordermanagement.Infrastructure", "Ordermanagement.Infrastructure\Ordermanagement.Infrastructure.csproj", "{7C789CB6-467D-4EA2-AEE7-4D88126E0CF5}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ordermanagement.Domain", "Ordermanagement.Domain\Ordermanagement.Domain.csproj", "{035BB16F-21BE-4FDA-BA2B-598FAEA1AFDA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Ordermanagement.Domain", "Ordermanagement.Domain\Ordermanagement.Domain.csproj", "{035BB16F-21BE-4FDA-BA2B-598FAEA1AFDA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,10 +19,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{4F91CD4A-2E15-4C6E-855C-F0F398F8FADF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4F91CD4A-2E15-4C6E-855C-F0F398F8FADF}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4F91CD4A-2E15-4C6E-855C-F0F398F8FADF}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4F91CD4A-2E15-4C6E-855C-F0F398F8FADF}.Release|Any CPU.Build.0 = Release|Any CPU
 		{7C42FC4C-7AAB-4379-AE40-04FBB341E413}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{7C42FC4C-7AAB-4379-AE40-04FBB341E413}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7C42FC4C-7AAB-4379-AE40-04FBB341E413}.Release|Any CPU.ActiveCfg = Release|Any CPU

@@ -1,0 +1,12 @@
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\bin\Debug\net8.0\Ordermanagement.Domain.deps.json
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\bin\Debug\net8.0\Ordermanagement.Domain.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\bin\Debug\net8.0\Ordermanagement.Domain.pdb
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\Ordermanagement.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\Ordermanagement.Domain.AssemblyInfoInputs.cache
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\Ordermanagement.Domain.AssemblyInfo.cs
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\Ordermanagement.Domain.csproj.CoreCompileInputs.cache
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\Ordermanagement.Domain.sourcelink.json
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\Ordermanagement.Domain.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\refint\Ordermanagement.Domain.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\Ordermanagement.Domain.pdb
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\ref\Ordermanagement.Domain.dll
