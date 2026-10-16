@@ -14,9 +14,9 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.DatabaseMigration\\Ordermanagement.DatabaseMigration.csproj",
-      "projectName": "Ordermanagement.DatabaseMigration",
-      "projectPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.DatabaseMigration\\Ordermanagement.DatabaseMigration.csproj",
+      "projectUniqueName": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.DatabaseMigration\\BabyShop.DatabaseMigration.csproj",
+      "projectName": "BabyShop.DatabaseMigration",
+      "projectPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.DatabaseMigration\\BabyShop.DatabaseMigration.csproj",
       "packagesPath": "C:\\Users\\altin\\.nuget\\packages\\",
       "outputPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.DatabaseMigration\\obj\\",
       "projectStyle": "PackageReference",

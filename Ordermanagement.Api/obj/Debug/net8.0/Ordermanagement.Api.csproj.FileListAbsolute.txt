@@ -1,6 +1,5 @@
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Api\bin\Debug\net8.0\appsettings.Development.json
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Api\bin\Debug\net8.0\appsettings.json
-C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Api\bin\Debug\net8.0\Ordermanagement.Api.staticwebassets.runtime.json
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Api\bin\Debug\net8.0\Ordermanagement.Api.exe
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Api\bin\Debug\net8.0\Ordermanagement.Api.deps.json
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Api\bin\Debug\net8.0\Ordermanagement.Api.runtimeconfig.json

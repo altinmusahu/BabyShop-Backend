@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Ordermanagement.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+80a96d5c2610e2cc98ed76b2c7d4b70d9ebd811a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+24f452bc21a995f8ec823ce2d2174915ce44e45f")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ordermanagement.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Ordermanagement.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

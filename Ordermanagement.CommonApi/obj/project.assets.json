@@ -14,9 +14,9 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.CommonApi\\Ordermanagement.CommonApi.csproj",
-      "projectName": "Ordermanagement.CommonApi",
-      "projectPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.CommonApi\\Ordermanagement.CommonApi.csproj",
+      "projectUniqueName": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.CommonApi\\BabyShop.CommonApi.csproj",
+      "projectName": "BabyShop.CommonApi",
+      "projectPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.CommonApi\\BabyShop.CommonApi.csproj",
       "packagesPath": "C:\\Users\\altin\\.nuget\\packages\\",
       "outputPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.CommonApi\\obj\\",
       "projectStyle": "PackageReference",

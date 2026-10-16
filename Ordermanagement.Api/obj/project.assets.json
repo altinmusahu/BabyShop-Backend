@@ -446,9 +446,9 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Api\\Ordermanagement.Api.csproj",
-      "projectName": "Ordermanagement.Api",
-      "projectPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Api\\Ordermanagement.Api.csproj",
+      "projectUniqueName": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Api\\BabyShop.Api.csproj",
+      "projectName": "BabyShop.Api",
+      "projectPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Api\\BabyShop.Api.csproj",
       "packagesPath": "C:\\Users\\altin\\.nuget\\packages\\",
       "outputPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Api\\obj\\",
       "projectStyle": "PackageReference",

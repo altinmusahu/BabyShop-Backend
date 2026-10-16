@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34227.203
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BabyShop.Application", "Ordermanagement.Application\BabyShop.Application.csproj", "{7C42FC4C-7AAB-4379-AE40-04FBB341E413}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BabyShop.CommonApi", "Ordermanagement.CommonApi\BabyShop.CommonApi.csproj", "{4BDB2D2D-A353-48DE-BFC9-1D73D8040BB8}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BabyShop.DatabaseMigration", "Ordermanagement.DatabaseMigration\BabyShop.DatabaseMigration.csproj", "{F634B1DD-A2A2-47AB-BF2F-3F2FB16C5E9E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BabyShop.Infrastructure", "Ordermanagement.Infrastructure\BabyShop.Infrastructure.csproj", "{7C789CB6-467D-4EA2-AEE7-4D88126E0CF5}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BabyShop.Domain", "Ordermanagement.Domain\BabyShop.Domain.csproj", "{035BB16F-21BE-4FDA-BA2B-598FAEA1AFDA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BabyShop.Api", "Ordermanagement.Api\BabyShop.Api.csproj", "{8908147A-3664-46D4-A24A-32E8B3CFE570}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7C42FC4C-7AAB-4379-AE40-04FBB341E413}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C42FC4C-7AAB-4379-AE40-04FBB341E413}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C42FC4C-7AAB-4379-AE40-04FBB341E413}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C42FC4C-7AAB-4379-AE40-04FBB341E413}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4BDB2D2D-A353-48DE-BFC9-1D73D8040BB8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4BDB2D2D-A353-48DE-BFC9-1D73D8040BB8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4BDB2D2D-A353-48DE-BFC9-1D73D8040BB8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4BDB2D2D-A353-48DE-BFC9-1D73D8040BB8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F634B1DD-A2A2-47AB-BF2F-3F2FB16C5E9E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F634B1DD-A2A2-47AB-BF2F-3F2FB16C5E9E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F634B1DD-A2A2-47AB-BF2F-3F2FB16C5E9E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F634B1DD-A2A2-47AB-BF2F-3F2FB16C5E9E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C789CB6-467D-4EA2-AEE7-4D88126E0CF5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C789CB6-467D-4EA2-AEE7-4D88126E0CF5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C789CB6-467D-4EA2-AEE7-4D88126E0CF5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C789CB6-467D-4EA2-AEE7-4D88126E0CF5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{035BB16F-21BE-4FDA-BA2B-598FAEA1AFDA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{035BB16F-21BE-4FDA-BA2B-598FAEA1AFDA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{035BB16F-21BE-4FDA-BA2B-598FAEA1AFDA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{035BB16F-21BE-4FDA-BA2B-598FAEA1AFDA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8908147A-3664-46D4-A24A-32E8B3CFE570}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8908147A-3664-46D4-A24A-32E8B3CFE570}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8908147A-3664-46D4-A24A-32E8B3CFE570}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8908147A-3664-46D4-A24A-32E8B3CFE570}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {547CDF73-CEA1-4862-A0EC-9FFF29A94FAD}
+	EndGlobalSection
+EndGlobal

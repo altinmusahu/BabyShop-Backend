@@ -14,9 +14,9 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Application\\Ordermanagement.Application.csproj",
-      "projectName": "Ordermanagement.Application",
-      "projectPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Application\\Ordermanagement.Application.csproj",
+      "projectUniqueName": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Application\\BabyShop.Application.csproj",
+      "projectName": "BabyShop.Application",
+      "projectPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Application\\BabyShop.Application.csproj",
       "packagesPath": "C:\\Users\\altin\\.nuget\\packages\\",
       "outputPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Application\\obj\\",
       "projectStyle": "PackageReference",
