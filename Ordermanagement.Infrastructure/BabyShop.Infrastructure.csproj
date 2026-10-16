@@ -8,8 +8,15 @@
 
   <ItemGroup>
     <Folder Include="Clients\" />
-    <Folder Include="Data\" />
     <Folder Include="DatabaseSetUp\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.21" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ordermanagement.Domain\BabyShop.Domain.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,6 @@
-﻿namespace Ordermanagement.Domain.Entities;
+﻿using BabyShop.Domain.Entities;
+
+namespace Ordermanagement.Domain.Entities;
 
 public class Category
 {
@@ -21,6 +23,10 @@ public class Category
     /// File Url
     /// </summary>
     public string? FileUrl { get; private set; }
+
+    public ICollection<CategoryTranslations> CategoryTranslations { get; private set; } = new List<CategoryTranslations>();
+
+    public ICollection<Product> Products { get; private set; } = new List<Product>();
 
     private Category() { }
 

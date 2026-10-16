@@ -1,4 +1,6 @@
-﻿namespace Ordermanagement.Domain.Entities;
+﻿using BabyShop.Domain.Entities;
+
+namespace Ordermanagement.Domain.Entities;
 
 public class Brand
 {
@@ -26,6 +28,8 @@ public class Brand
     /// Is Active
     /// </summary>
     public bool IsActive { get; private set; }
+
+    public ICollection<Product> Products { get; private set; } = new List<Product>();
 
     private Brand() { }
 
