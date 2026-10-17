@@ -1,3 +1,4 @@
+using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Enums;
 
 namespace BabyShop.Domain.Entities;
@@ -89,4 +90,34 @@ public class PurchaseOrder
 
     public static PurchaseOrder Create(Guid supplierId, string currency, DateOnly? expectedDate, string? notes, Guid? createdByUserId)
         => new PurchaseOrder(supplierId, currency, expectedDate, notes, createdByUserId);
+
+    public void AddLine(Guid productVariantId, int quantityOrdered, decimal unitCost)
+    {
+        Lines.Add(PurchaseOrderLine.Create(Id, productVariantId, quantityOrdered, unitCost));
+        TotalCost += quantityOrdered * unitCost;
+    }
+
+    public void MarkOrdered()
+    {
+        if (Status != PurchaseOrderStatus.Draft)
+            throw new BusinessRuleException($"Only a draft purchase order can be ordered (current status: {Status}).");
+
+        Status = PurchaseOrderStatus.Ordered;
+        OrderedAt = DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>
+    /// Marks every line as fully received
+    /// </summary>
+    public void MarkReceived()
+    {
+        if (Status is PurchaseOrderStatus.Received or PurchaseOrderStatus.Cancelled)
+            throw new BusinessRuleException($"Purchase order cannot be received (current status: {Status}).");
+
+        foreach (var line in Lines)
+            line.ReceiveAll();
+
+        Status = PurchaseOrderStatus.Received;
+        ReceivedAt = DateTimeOffset.UtcNow;
+    }
 }

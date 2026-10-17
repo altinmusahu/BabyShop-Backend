@@ -111,4 +111,9 @@ public class VoucherCampaign
         int maxPerUser, UserDocumentType? requiredDocumentType, DateTimeOffset startsAt, DateTimeOffset? endsAt, int? voucherValidityDays)
         => new VoucherCampaign(name, description, claimCode, voucherAmount, maxVouchers, maxPerUser, requiredDocumentType, startsAt, endsAt,
             voucherValidityDays);
+
+    public bool IsRunning(DateTimeOffset now)
+        => IsActive && StartsAt <= now && (EndsAt is null || EndsAt > now) && (MaxVouchers is null || IssuedCount < MaxVouchers);
+
+    public void RegisterIssued() => IssuedCount++;
 }

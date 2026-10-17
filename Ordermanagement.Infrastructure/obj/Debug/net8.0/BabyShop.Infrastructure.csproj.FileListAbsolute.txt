@@ -13,4 +13,4 @@ C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Infrastructure\obj\
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Infrastructure\obj\Debug\net8.0\refint\BabyShop.Infrastructure.dll
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Infrastructure\obj\Debug\net8.0\BabyShop.Infrastructure.pdb
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Infrastructure\obj\Debug\net8.0\ref\BabyShop.Infrastructure.dll
-C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Infrastructure\obj\Debug\net8.0\BabyShop.Infrastructure.csproj.CopyComplete
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Infrastructure\obj\Debug\net8.0\BabyShop.7946E5B6.Up2Date

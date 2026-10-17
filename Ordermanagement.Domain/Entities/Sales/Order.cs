@@ -1,3 +1,4 @@
+using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Enums;
 
 namespace BabyShop.Domain.Entities;
@@ -200,4 +201,49 @@ public class Order
         VoucherTotal = voucherTotal;
         AmountDue = grandTotal - voucherTotal;
     }
+
+    public void AddItem(Guid? productVariantId, string productName, string? variantName, string sku, string? imageUrl, decimal unitPrice,
+        int quantity, decimal discountAmount, decimal vatRate, decimal taxAmount, decimal lineTotal, Guid? giftListItemId)
+        => Items.Add(OrderItem.Create(Id, productVariantId, productName, variantName, sku, imageUrl, unitPrice, quantity, discountAmount, vatRate,
+            taxAmount, lineTotal, giftListItemId));
+
+    /// <summary>
+    /// Changes the status and writes a row in the status history
+    /// </summary>
+    public void ChangeStatus(OrderStatus status, string? note, Guid? changedByUserId)
+    {
+        if (Status == status)
+            return;
+
+        if (Status is OrderStatus.Cancelled or OrderStatus.Completed)
+            throw new BusinessRuleException($"Order is already {Status}.");
+
+        StatusHistory.Add(OrderStatusHistory.Create(Id, Status, status, note, changedByUserId));
+        Status = status;
+
+        if (status == OrderStatus.Placed)
+            PlacedAt = DateTimeOffset.UtcNow;
+
+        if (status == OrderStatus.Cancelled)
+        {
+            CancelledAt = DateTimeOffset.UtcNow;
+            CancelReason = note;
+        }
+    }
+
+    /// <summary>
+    /// Pays part of the order with a voucher
+    /// </summary>
+    public void ApplyVoucher(decimal amount)
+    {
+        if (amount <= 0 || amount > AmountDue)
+            throw new BusinessRuleException($"Voucher amount must be between 0 and the amount due of {AmountDue}.");
+
+        VoucherTotal += amount;
+        AmountDue = GrandTotal - VoucherTotal;
+    }
+
+    public void SetPaymentStatus(OrderPaymentStatus paymentStatus) => PaymentStatus = paymentStatus;
+
+    public void SetFulfillmentStatus(FulfillmentStatus fulfillmentStatus) => FulfillmentStatus = fulfillmentStatus;
 }

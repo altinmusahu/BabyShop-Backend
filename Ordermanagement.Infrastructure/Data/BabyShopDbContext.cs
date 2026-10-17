@@ -79,4 +79,16 @@ public class BabyShopDbContext : DbContext
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(BabyShopDbContext).Assembly);
     }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        // Every entity with an UpdatedAt column gets it set when it changes
+        foreach (var entry in ChangeTracker.Entries().Where(e => e.State == EntityState.Modified))
+        {
+            if (entry.Metadata.FindProperty("UpdatedAt") is not null)
+                entry.Property("UpdatedAt").CurrentValue = DateTimeOffset.UtcNow;
+        }
+
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
 }

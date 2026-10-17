@@ -52,4 +52,6 @@ public class GiftListItem
 
     public static GiftListItem Create(Guid giftListId, Guid productVariantId, int quantityWanted, int priority, string? note)
         => new GiftListItem(giftListId, productVariantId, quantityWanted, priority, note);
+
+    public void RegisterPurchase(int quantity) => QuantityPurchased += quantity;
 }

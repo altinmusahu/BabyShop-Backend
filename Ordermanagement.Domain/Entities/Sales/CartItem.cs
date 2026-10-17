@@ -47,4 +47,6 @@ public class CartItem
 
     public static CartItem Create(Guid cartId, Guid productVariantId, int quantity, Guid? giftListItemId)
         => new CartItem(cartId, productVariantId, quantity, giftListItemId);
+
+    public void IncreaseQuantity(int quantity) => Quantity += quantity;
 }

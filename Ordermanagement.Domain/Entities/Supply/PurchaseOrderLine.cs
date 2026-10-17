@@ -46,4 +46,14 @@ public class PurchaseOrderLine
 
     public static PurchaseOrderLine Create(Guid purchaseOrderId, Guid productVariantId, int quantityOrdered, decimal unitCost)
         => new PurchaseOrderLine(purchaseOrderId, productVariantId, quantityOrdered, unitCost);
+
+    /// <summary>
+    /// Receives what is still missing and returns that quantity
+    /// </summary>
+    public int ReceiveAll()
+    {
+        var missing = QuantityOrdered - QuantityReceived;
+        QuantityReceived = QuantityOrdered;
+        return missing;
+    }
 }

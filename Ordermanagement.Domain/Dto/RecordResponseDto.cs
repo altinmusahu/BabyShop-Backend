@@ -1,7 +1,17 @@
-﻿namespace BabyShop.Domain.Dto;
+﻿using BabyShop.Domain.Enums;
+using static BabyShop.Domain.Dto.RecordRequestDto;
+
+namespace BabyShop.Domain.Dto;
 
 public class RecordResponseDto
 {
+    /// <summary>
+    /// Represents the id of a created record
+    /// </summary>
+    public record CreatedResponseDto(Guid Id);
+
+    #region Catalog
+
     /// <summary>
     /// Represents Category Translations Responses
     /// </summary>
@@ -13,4 +23,250 @@ public class RecordResponseDto
     /// <param name="MetaTitle">Meta Title</param>
     /// <param name="MetaDescription">Meta Description</param>
     public record CategoryTanslationsResponseDto(Guid CategoryTranslationId, Guid CategoryId, string Language, string Name, string? Description, string? MetaTitle, string? MetaDescription);
+
+    /// <summary>
+    /// Represents Brand Response
+    /// </summary>
+    public record BrandResponseDto(Guid Id, string Name, string Slug, string? LogoUrl, bool IsActive);
+
+    /// <summary>
+    /// Represents Age Range Response
+    /// </summary>
+    public record AgeRangeResponseDto(Guid Id, string Code, string? Label, int MinMonths, int MaxMonths, string? SizeLabel, int SortOrder);
+
+    /// <summary>
+    /// Represents a Product in a list (one language)
+    /// </summary>
+    public record ProductListItemResponseDto(Guid ProductId, Guid CategoryId, Guid BrandId, string BrandName, string? Name, string Status,
+        bool IsOrganic, bool IsFeatured, decimal? FromPrice, string? PrimaryImageUrl);
+
+    /// <summary>
+    /// Represents a Product with its variants and images (one language)
+    /// </summary>
+    public record ProductDetailsResponseDto(Guid ProductId, Guid CategoryId, Guid BrandId, string BrandName, string Language, string? Name,
+        string? Description, string? MetaTitle, string? MetaDescription, string Status, decimal VatRate, bool IsOrganic, bool IsFeatured,
+        DateTimeOffset? PublishedAt, List<ProductVariantResponseDto> Variants, List<ProductImageResponseDto> Images);
+
+    /// <summary>
+    /// Represents Product Variant Response. Available = on hand - reserved
+    /// </summary>
+    public record ProductVariantResponseDto(Guid Id, string Barcode, Guid? AgeRangeId, string? Size, string? Color, decimal Price, int? WeightGrams,
+        bool IsActive, int SortOrder, int Available);
+
+    /// <summary>
+    /// Represents Product Image Response
+    /// </summary>
+    public record ProductImageResponseDto(Guid Id, Guid ProductVariantId, string FileUrl, bool IsPrimary);
+
+    /// <summary>
+    /// Represents the Stock of a Variant
+    /// </summary>
+    public record StockResponseDto(Guid ProductVariantId, int QuantityOnHand, int QuantityReserved, int Available, int ReorderLevel);
+
+    /// <summary>
+    /// Represents Stock Movement Response
+    /// </summary>
+    public record StockMovementResponseDto(Guid Id, Guid ProductVariantId, StockMovementType Type, int QuantityChange, Guid? OrderId,
+        Guid? PurchaseOrderId, Guid? ReturnRequestId, string? Note, DateTimeOffset CreatedAt);
+
+    /// <summary>
+    /// Represents Product Review Response
+    /// </summary>
+    public record ProductReviewResponseDto(Guid Id, Guid ProductId, Guid UserId, string ReviewerName, int Rating, string? Title, string? Body,
+        string Language, ReviewStatus Status, bool IsVerifiedPurchase, DateTimeOffset CreatedAt);
+
+    #endregion
+
+    #region Customers
+
+    /// <summary>
+    /// Represents User Response
+    /// </summary>
+    public record UserResponseDto(Guid Id, string Email, bool EmailConfirmed, string FirstName, string LastName, string? PhoneNumber,
+        string PreferredLanguage, UserRole Role, UserStatus Status, bool MarketingConsent, DateTimeOffset CreatedAt);
+
+    /// <summary>
+    /// Represents Address Response
+    /// </summary>
+    public record AddressResponseDto(Guid Id, string? Label, string FirstName, string LastName, string? Company, string Street, string? HouseNumber,
+        string? AddressLine2, string PostalCode, string City, string? Canton, string CountryCode, string? PhoneNumber, bool IsDefaultShipping,
+        bool IsDefaultBilling);
+
+    /// <summary>
+    /// Represents Child Profile Response
+    /// </summary>
+    public record ChildProfileResponseDto(Guid Id, string? Nickname, DateOnly? DueDate, DateOnly? BirthDate);
+
+    /// <summary>
+    /// Represents Wishlist Item Response
+    /// </summary>
+    public record WishlistItemResponseDto(Guid Id, Guid ProductId, DateTimeOffset CreatedAt);
+
+    #endregion
+
+    #region Supply
+
+    /// <summary>
+    /// Represents Supplier Response
+    /// </summary>
+    public record SupplierResponseDto(Guid Id, string Name, string? ContactName, string? Email, string? PhoneNumber, string? Website,
+        string? VatNumber, string CountryCode, string Currency, int PaymentTermsDays, int? DefaultLeadTimeDays, bool IsActive);
+
+    /// <summary>
+    /// Represents Supplier Product Response
+    /// </summary>
+    public record SupplierProductResponseDto(Guid Id, Guid SupplierId, Guid ProductVariantId, string? SupplierSku, decimal CostPrice, string Currency,
+        int MinOrderQuantity, int? LeadTimeDays, bool IsPreferred);
+
+    /// <summary>
+    /// Represents Purchase Order Response
+    /// </summary>
+    public record PurchaseOrderResponseDto(Guid Id, long Number, Guid SupplierId, string SupplierName, PurchaseOrderStatus Status, string Currency,
+        decimal TotalCost, DateTimeOffset? OrderedAt, DateOnly? ExpectedDate, DateTimeOffset? ReceivedAt, string? Notes,
+        List<PurchaseOrderLineResponseDto> Lines);
+
+    /// <summary>
+    /// Represents Purchase Order Line Response
+    /// </summary>
+    public record PurchaseOrderLineResponseDto(Guid Id, Guid ProductVariantId, int QuantityOrdered, int QuantityReceived, decimal UnitCost);
+
+    #endregion
+
+    #region Sales
+
+    /// <summary>
+    /// Represents Cart Response
+    /// </summary>
+    public record CartResponseDto(Guid Id, Guid? UserId, Guid? AnonymousId, List<CartItemResponseDto> Items, decimal Subtotal);
+
+    /// <summary>
+    /// Represents Cart Item Response (product name in the requested language)
+    /// </summary>
+    public record CartItemResponseDto(Guid Id, Guid ProductVariantId, Guid ProductId, string? ProductName, string? Size, string? Color,
+        decimal UnitPrice, int Quantity, decimal LineTotal, Guid? GiftListItemId);
+
+    /// <summary>
+    /// Represents Gift List Response
+    /// </summary>
+    public record GiftListResponseDto(Guid Id, Guid OwnerUserId, string Title, string? Message, string ShareCode, DateOnly? EventDate,
+        GiftListVisibility Visibility, bool IsActive, List<GiftListItemResponseDto> Items);
+
+    /// <summary>
+    /// Represents Gift List Item Response
+    /// </summary>
+    public record GiftListItemResponseDto(Guid Id, Guid ProductVariantId, int QuantityWanted, int QuantityPurchased, int Priority, string? Note);
+
+    /// <summary>
+    /// Represents an Order in a list
+    /// </summary>
+    public record OrderListItemResponseDto(Guid Id, long OrderNumber, OrderStatus Status, OrderPaymentStatus PaymentStatus,
+        FulfillmentStatus FulfillmentStatus, string Currency, decimal GrandTotal, DateTimeOffset? PlacedAt, DateTimeOffset CreatedAt);
+
+    /// <summary>
+    /// Represents Order Response with its items
+    /// </summary>
+    public record OrderResponseDto(Guid Id, long OrderNumber, Guid? UserId, string Email, string Language, OrderStatus Status,
+        OrderPaymentStatus PaymentStatus, FulfillmentStatus FulfillmentStatus, string Currency, decimal Subtotal, decimal DiscountTotal,
+        decimal ShippingTotal, decimal TaxTotal, decimal GrandTotal, decimal VoucherTotal, decimal AmountDue, string? ShippingMethodName,
+        OrderAddressDto ShippingAddress, OrderAddressDto BillingAddress, bool IsGift, string? GiftMessage, string? CustomerNote,
+        DateTimeOffset? PlacedAt, DateTimeOffset? CancelledAt, List<OrderItemResponseDto> Items);
+
+    /// <summary>
+    /// Represents Order Item Response
+    /// </summary>
+    public record OrderItemResponseDto(Guid Id, Guid? ProductVariantId, string ProductName, string? VariantName, string Sku, string? ImageUrl,
+        decimal UnitPrice, int Quantity, decimal DiscountAmount, decimal VatRate, decimal TaxAmount, decimal LineTotal);
+
+    /// <summary>
+    /// Represents one status change of an Order
+    /// </summary>
+    public record OrderStatusHistoryResponseDto(Guid Id, OrderStatus? FromStatus, OrderStatus ToStatus, string? Note, Guid? ChangedByUserId,
+        DateTimeOffset CreatedAt);
+
+    /// <summary>
+    /// Represents Return Request Response
+    /// </summary>
+    public record ReturnRequestResponseDto(Guid Id, long Number, Guid OrderId, ReturnStatus Status, ReturnResolution Resolution,
+        string? CustomerComment, string? StaffNote, decimal? ApprovedAmount, Guid? StoreCreditVoucherId, DateTimeOffset? ReceivedAt,
+        DateTimeOffset CreatedAt, List<ReturnItemResponseDto> Items);
+
+    /// <summary>
+    /// Represents Return Item Response
+    /// </summary>
+    public record ReturnItemResponseDto(Guid Id, Guid OrderItemId, int Quantity, ReturnReason Reason, bool Restock);
+
+    #endregion
+
+    #region Promotions
+
+    /// <summary>
+    /// Represents Voucher Response
+    /// </summary>
+    public record VoucherResponseDto(Guid Id, string Code, Guid? OwnerUserId, Guid? CampaignId, VoucherSource Source, decimal InitialAmount,
+        decimal Balance, string Currency, VoucherStatus Status, DateTimeOffset? ExpiresAt, DateTimeOffset CreatedAt);
+
+    /// <summary>
+    /// Represents Voucher Transaction Response
+    /// </summary>
+    public record VoucherTransactionResponseDto(Guid Id, VoucherTransactionType Type, decimal Amount, decimal BalanceAfter, Guid? OrderId,
+        string? Note, DateTimeOffset CreatedAt);
+
+    /// <summary>
+    /// Represents Voucher Campaign Response
+    /// </summary>
+    public record VoucherCampaignResponseDto(Guid Id, string Name, string? Description, string? ClaimCode, decimal VoucherAmount, int? MaxVouchers,
+        int IssuedCount, int MaxPerUser, UserDocumentType? RequiredDocumentType, DateTimeOffset StartsAt, DateTimeOffset? EndsAt,
+        int? VoucherValidityDays, bool IsActive);
+
+    /// <summary>
+    /// Represents Coupon Response
+    /// </summary>
+    public record CouponResponseDto(Guid Id, string Code, string? Description, DiscountType DiscountType, decimal Value, decimal? MinOrderAmount,
+        decimal? MaxDiscountAmount, Guid? CategoryId, int? MaxRedemptions, int? MaxRedemptionsPerCustomer, int RedemptionCount, bool FirstOrderOnly,
+        DateTimeOffset? StartsAt, DateTimeOffset? EndsAt, bool IsActive);
+
+    /// <summary>
+    /// Represents the result of checking a Coupon
+    /// </summary>
+    public record CouponValidationResponseDto(bool IsValid, string? Reason, decimal DiscountAmount);
+
+    #endregion
+
+    #region Payments
+
+    /// <summary>
+    /// Represents Payment Response
+    /// </summary>
+    public record PaymentResponseDto(Guid Id, Guid OrderId, PaymentProvider Provider, PaymentMethod Method, PaymentStatus Status, decimal Amount,
+        decimal RefundedAmount, string Currency, string? ProviderPaymentId, string? ProviderStatus, string? FailureCode, string? FailureMessage,
+        string? CardBrand, string? CardLast4, DateTimeOffset? AuthorizedAt, DateTimeOffset? CapturedAt, DateTimeOffset CreatedAt);
+
+    /// <summary>
+    /// Represents Refund Response
+    /// </summary>
+    public record RefundResponseDto(Guid Id, Guid PaymentId, Guid? ReturnRequestId, decimal Amount, string? Reason, RefundStatus Status,
+        string? ProviderRefundId, DateTimeOffset? ProcessedAt, DateTimeOffset CreatedAt);
+
+    #endregion
+
+    #region Shipping
+
+    /// <summary>
+    /// Represents Shipping Method Response (name in the requested language)
+    /// </summary>
+    public record ShippingMethodResponseDto(Guid Id, string Code, ShippingCarrier Carrier, string? Name, string? Description, decimal Price,
+        decimal? FreeShippingThreshold, int MinDeliveryDays, int MaxDeliveryDays);
+
+    /// <summary>
+    /// Represents Shipment Response
+    /// </summary>
+    public record ShipmentResponseDto(Guid Id, Guid OrderId, ShippingCarrier Carrier, string? TrackingNumber, string? TrackingUrl,
+        ShipmentStatus Status, DateTimeOffset? ShippedAt, DateTimeOffset? DeliveredAt, List<ShipmentItemResponseDto> Items);
+
+    /// <summary>
+    /// Represents Shipment Item Response
+    /// </summary>
+    public record ShipmentItemResponseDto(Guid Id, Guid OrderItemId, int Quantity);
+
+    #endregion
 }

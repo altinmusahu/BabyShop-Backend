@@ -1,3 +1,4 @@
+using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Enums;
 
 namespace BabyShop.Domain.Entities;
@@ -102,4 +103,26 @@ public class Voucher
     public static Voucher Create(string code, Guid? ownerUserId, Guid? campaignId, VoucherSource source, decimal initialAmount, string currency,
         DateTimeOffset? expiresAt, Guid? purchasedInOrderId)
         => new Voucher(code, ownerUserId, campaignId, source, initialAmount, currency, expiresAt, purchasedInOrderId);
+
+    /// <summary>
+    /// Takes an amount off the balance and returns the new balance
+    /// </summary>
+    public decimal Redeem(decimal amount)
+    {
+        if (Status != VoucherStatus.Active)
+            throw new BusinessRuleException($"Voucher is {Status}.");
+
+        if (ExpiresAt is not null && ExpiresAt < DateTimeOffset.UtcNow)
+            throw new BusinessRuleException("Voucher has expired.");
+
+        if (amount <= 0 || amount > Balance)
+            throw new BusinessRuleException($"Amount must be between 0 and the balance of {Balance}.");
+
+        Balance -= amount;
+
+        if (Balance == 0)
+            Status = VoucherStatus.Depleted;
+
+        return Balance;
+    }
 }

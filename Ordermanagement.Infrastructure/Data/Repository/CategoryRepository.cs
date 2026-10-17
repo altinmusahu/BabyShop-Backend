@@ -7,7 +7,7 @@ using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Infrastructure.Data.Repository;
 
-public class CategoryRepository(BabyShopDbContext context, ILogger<CategoryTranslations> logger) : ICategoryRepository
+public class CategoryRepository(BabyShopDbContext context, ILogger<CategoryRepository> logger) : ICategoryRepository
 {
     ///<inheritdoc />
     public async Task CreateCategories(List<CategoryTranslations> categories, CancellationToken cancellationToken)
@@ -22,7 +22,7 @@ public class CategoryRepository(BabyShopDbContext context, ILogger<CategoryTrans
     {
         await context.Set<CategoryTranslations>().AddAsync(categoryTranslations, cancellationToken);
 
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken);
     }
 
     ///<inheritdoc />

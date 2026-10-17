@@ -1,0 +1,69 @@
+using BabyShop.Application.Services;
+using BabyShop.Domain.Utils.Repositories;
+using BabyShop.Domain.Utils.Services;
+using BabyShop.Infrastructure.Data;
+using BabyShop.Infrastructure.Data.Repository;
+using BabyShop.Infrastructure.Security;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BabyShop.CommonApi.Configuration;
+
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Registers the DbContext, repositories and services. Everything that uses the DbContext is scoped (one instance per HTTP request)
+    /// </summary>
+    public static IServiceCollection AddBabyShop(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("BabyShop")
+            ?? throw new InvalidOperationException("Connection string 'BabyShop' was not found.");
+
+        services.AddDbContext<BabyShopDbContext>(options => options.UseNpgsql(connectionString));
+
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+
+        // Repositories
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<IBrandRepository, BrandRepository>();
+        services.AddScoped<IAgeRangeRepository, AgeRangeRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IStockRepository, StockRepository>();
+        services.AddScoped<IProductReviewRepository, ProductReviewRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ISupplierRepository, SupplierRepository>();
+        services.AddScoped<IPurchaseOrderRepository, PurchaseOrderRepository>();
+        services.AddScoped<ICartRepository, CartRepository>();
+        services.AddScoped<IGiftListRepository, GiftListRepository>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IReturnRepository, ReturnRepository>();
+        services.AddScoped<IVoucherRepository, VoucherRepository>();
+        services.AddScoped<ICouponRepository, CouponRepository>();
+        services.AddScoped<IPaymentRepository, PaymentRepository>();
+        services.AddScoped<IShippingMethodRepository, ShippingMethodRepository>();
+        services.AddScoped<IShipmentRepository, ShipmentRepository>();
+
+        // Services
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IBrandService, BrandService>();
+        services.AddScoped<IAgeRangeService, AgeRangeService>();
+        services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IStockService, StockService>();
+        services.AddScoped<IProductReviewService, ProductReviewService>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<ISupplierService, SupplierService>();
+        services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
+        services.AddScoped<ICartService, CartService>();
+        services.AddScoped<IGiftListService, GiftListService>();
+        services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<IReturnService, ReturnService>();
+        services.AddScoped<IVoucherService, VoucherService>();
+        services.AddScoped<ICouponService, CouponService>();
+        services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IShippingMethodService, ShippingMethodService>();
+        services.AddScoped<IShipmentService, ShipmentService>();
+
+        return services;
+    }
+}

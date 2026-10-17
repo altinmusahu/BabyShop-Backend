@@ -1,4 +1,6 @@
-﻿namespace BabyShop.Domain.Entities;
+﻿using BabyShop.Domain.Utils.Exceptions;
+
+namespace BabyShop.Domain.Entities;
 
 public class StockItems
 {
@@ -40,4 +42,20 @@ public class StockItems
 
     public static StockItems Create(Guid productVariantId, int quantityOnHand, int quantityReserved, int reorderLevel)
         => new StockItems(productVariantId, quantityOnHand, quantityReserved, reorderLevel);
+
+    /// <summary>
+    /// Available to sell (on hand - reserved)
+    /// </summary>
+    public int Available => QuantityOnHand - QuantityReserved;
+
+    /// <summary>
+    /// Changes the quantity on hand (+ in, - out)
+    /// </summary>
+    public void AdjustOnHand(int quantityChange)
+    {
+        if (QuantityOnHand + quantityChange < 0)
+            throw new BusinessRuleException($"Not enough stock: {QuantityOnHand} on hand, change of {quantityChange}.");
+
+        QuantityOnHand += quantityChange;
+    }
 }

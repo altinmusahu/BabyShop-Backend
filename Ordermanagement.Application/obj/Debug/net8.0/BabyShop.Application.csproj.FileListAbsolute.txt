@@ -9,8 +9,8 @@ C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Deb
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Debug\net8.0\BabyShop.Application.AssemblyInfo.cs
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Debug\net8.0\BabyShop.Application.csproj.CoreCompileInputs.cache
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Debug\net8.0\BabyShop.Application.sourcelink.json
-C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Debug\net8.0\BabyShop.Application.csproj.CopyComplete
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Debug\net8.0\BabyShop.Application.dll
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Debug\net8.0\refint\BabyShop.Application.dll
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Debug\net8.0\BabyShop.Application.pdb
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Debug\net8.0\ref\BabyShop.Application.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Application\obj\Debug\net8.0\BabyShop.F64818A9.Up2Date

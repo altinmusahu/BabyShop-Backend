@@ -1,3 +1,4 @@
+using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Enums;
 
 namespace BabyShop.Domain.Entities;
@@ -80,4 +81,22 @@ public class ReturnRequest
 
     public static ReturnRequest Create(Guid orderId, ReturnResolution resolution, string? customerComment)
         => new ReturnRequest(orderId, resolution, customerComment);
+
+    public void AddItem(Guid orderItemId, int quantity, ReturnReason reason, bool restock)
+        => Items.Add(ReturnItem.Create(Id, orderItemId, quantity, reason, restock));
+
+    public void UpdateStatus(ReturnStatus status, decimal? approvedAmount, string? staffNote)
+    {
+        if (Status is ReturnStatus.Completed or ReturnStatus.Rejected)
+            throw new BusinessRuleException($"Return is already {Status}.");
+
+        Status = status;
+        ApprovedAmount = approvedAmount ?? ApprovedAmount;
+        StaffNote = staffNote ?? StaffNote;
+
+        if (status == ReturnStatus.Received)
+            ReceivedAt = DateTimeOffset.UtcNow;
+    }
+
+    public void SetStoreCreditVoucher(Guid voucherId) => StoreCreditVoucherId = voucherId;
 }

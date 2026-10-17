@@ -1,3 +1,4 @@
+using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Enums;
 
 namespace BabyShop.Domain.Entities;
@@ -112,4 +113,33 @@ public class Payment
 
     public static Payment Create(Guid orderId, PaymentProvider provider, PaymentMethod method, decimal amount, string currency, string? providerPaymentId)
         => new Payment(orderId, provider, method, amount, currency, providerPaymentId);
+
+    public void UpdateStatus(PaymentStatus status, string? providerStatus, string? failureCode, string? failureMessage, string? cardBrand,
+        string? cardLast4)
+    {
+        Status = status;
+        ProviderStatus = providerStatus ?? ProviderStatus;
+        FailureCode = failureCode;
+        FailureMessage = failureMessage;
+        CardBrand = cardBrand ?? CardBrand;
+        CardLast4 = cardLast4 ?? CardLast4;
+
+        if (status == PaymentStatus.Authorized)
+            AuthorizedAt ??= DateTimeOffset.UtcNow;
+
+        if (status == PaymentStatus.Captured)
+            CapturedAt ??= DateTimeOffset.UtcNow;
+    }
+
+    public void AddRefund(decimal amount)
+    {
+        if (Status is not (PaymentStatus.Captured or PaymentStatus.PartiallyRefunded))
+            throw new BusinessRuleException($"Only a captured payment can be refunded (current status: {Status}).");
+
+        if (amount <= 0 || RefundedAmount + amount > Amount)
+            throw new BusinessRuleException($"Refund must be between 0 and {Amount - RefundedAmount}.");
+
+        RefundedAmount += amount;
+        Status = RefundedAmount == Amount ? PaymentStatus.Refunded : PaymentStatus.PartiallyRefunded;
+    }
 }

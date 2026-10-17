@@ -79,4 +79,13 @@ public class ShippingMethod
     public static ShippingMethod Create(string code, ShippingCarrier carrier, decimal price, decimal? freeShippingThreshold, int minDeliveryDays,
         int maxDeliveryDays, int sortOrder)
         => new ShippingMethod(code, carrier, price, freeShippingThreshold, minDeliveryDays, maxDeliveryDays, sortOrder);
+
+    public void AddTranslation(string language, string name, string? description)
+        => Translations.Add(ShippingMethodTranslation.Create(Id, language, name, description));
+
+    /// <summary>
+    /// Shipping price for an order subtotal (free from the threshold on)
+    /// </summary>
+    public decimal PriceFor(decimal subtotal)
+        => FreeShippingThreshold is not null && subtotal >= FreeShippingThreshold ? 0 : Price;
 }

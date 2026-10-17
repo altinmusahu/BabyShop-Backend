@@ -73,4 +73,17 @@ public class Shipment
 
     public static Shipment Create(Guid orderId, ShippingCarrier carrier, string? trackingNumber, string? trackingUrl)
         => new Shipment(orderId, carrier, trackingNumber, trackingUrl);
+
+    public void AddItem(Guid orderItemId, int quantity) => Items.Add(ShipmentItem.Create(Id, orderItemId, quantity));
+
+    public void UpdateStatus(ShipmentStatus status)
+    {
+        Status = status;
+
+        if (status == ShipmentStatus.Shipped)
+            ShippedAt ??= DateTimeOffset.UtcNow;
+
+        if (status == ShipmentStatus.Delivered)
+            DeliveredAt ??= DateTimeOffset.UtcNow;
+    }
 }

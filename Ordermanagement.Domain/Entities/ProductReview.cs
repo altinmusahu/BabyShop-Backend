@@ -78,4 +78,6 @@ public class ProductReview
 
     public static ProductReview Create(Guid productId, Guid userId, Guid? orderItemId, int rating, string? title, string? body, string language)
         => new ProductReview(productId, userId, orderItemId, rating, title, body, language);
+
+    public void SetStatus(ReviewStatus status) => Status = status;
 }

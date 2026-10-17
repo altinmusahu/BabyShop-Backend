@@ -1,0 +1,115 @@
+using BabyShop.Domain.Entities;
+using BabyShop.Domain.Utils.Exceptions;
+using BabyShop.Domain.Utils.Repositories;
+using BabyShop.Domain.Utils.Services;
+using static BabyShop.Domain.Dto.RecordRequestDto;
+using static BabyShop.Domain.Dto.RecordResponseDto;
+
+namespace BabyShop.Application.Services;
+
+public class UserService(IUserRepository repository, IPasswordHasher passwordHasher) : IUserService
+{
+    private const int MinPasswordLength = 8;
+
+    ///<inheritdoc />
+    public async Task<CreatedResponseDto> Register(RegisterUserRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        if (requestDto.Password.Length < MinPasswordLength)
+            throw new BusinessRuleException($"Password must have at least {MinPasswordLength} characters.");
+
+        var email = requestDto.Email.Trim();
+
+        if (await repository.EmailExists(email.ToUpperInvariant(), cancellationToken))
+            throw new BusinessRuleException("An account with this email already exists.");
+
+        var user = User.Create(email, passwordHasher.Hash(requestDto.Password), requestDto.FirstName, requestDto.LastName, requestDto.PhoneNumber,
+            requestDto.PreferredLanguage, requestDto.MarketingConsent);
+
+        await repository.CreateUser(user, cancellationToken);
+
+        return new CreatedResponseDto(user.Id);
+    }
+
+    ///<inheritdoc />
+    public async Task<UserResponseDto> GetUserById(Guid userId, CancellationToken cancellationToken)
+        => await repository.GetUserById(userId, cancellationToken) ?? throw new NotFoundException(nameof(User), userId);
+
+    ///<inheritdoc />
+    public async Task<CreatedResponseDto> AddAddress(Guid userId, CreateAddressRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        await EnsureUserExists(userId, cancellationToken);
+
+        var address = Address.Create(userId, requestDto.Label, requestDto.FirstName, requestDto.LastName, requestDto.Company, requestDto.Street,
+            requestDto.HouseNumber, requestDto.AddressLine2, requestDto.PostalCode, requestDto.City, requestDto.Canton, requestDto.CountryCode,
+            requestDto.PhoneNumber, requestDto.IsDefaultShipping, requestDto.IsDefaultBilling);
+
+        await repository.CreateAddress(address, cancellationToken);
+
+        return new CreatedResponseDto(address.Id);
+    }
+
+    ///<inheritdoc />
+    public async Task<List<AddressResponseDto>> GetAddresses(Guid userId, CancellationToken cancellationToken)
+    {
+        await EnsureUserExists(userId, cancellationToken);
+
+        return await repository.GetAddresses(userId, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task<CreatedResponseDto> AddChildProfile(Guid userId, CreateChildProfileRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        await EnsureUserExists(userId, cancellationToken);
+
+        var childProfile = ChildProfile.Create(userId, requestDto.Nickname, requestDto.DueDate, requestDto.BirthDate);
+
+        await repository.CreateChildProfile(childProfile, cancellationToken);
+
+        return new CreatedResponseDto(childProfile.Id);
+    }
+
+    ///<inheritdoc />
+    public async Task<List<ChildProfileResponseDto>> GetChildProfiles(Guid userId, CancellationToken cancellationToken)
+    {
+        await EnsureUserExists(userId, cancellationToken);
+
+        return await repository.GetChildProfiles(userId, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task AddToWishlist(Guid userId, AddWishlistItemRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        await EnsureUserExists(userId, cancellationToken);
+
+        if (!await repository.ProductExists(requestDto.ProductId, cancellationToken))
+            throw new NotFoundException(nameof(Product), requestDto.ProductId);
+
+        if (await repository.GetWishlistItem(userId, requestDto.ProductId, cancellationToken) is not null)
+            return;
+
+        await repository.CreateWishlistItem(WishlistItem.Create(userId, requestDto.ProductId), cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task RemoveFromWishlist(Guid userId, Guid productId, CancellationToken cancellationToken)
+    {
+        var wishlistItem = await repository.GetWishlistItem(userId, productId, cancellationToken)
+            ?? throw new NotFoundException(nameof(WishlistItem), productId);
+
+        await repository.DeleteWishlistItem(wishlistItem, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task<List<WishlistItemResponseDto>> GetWishlist(Guid userId, CancellationToken cancellationToken)
+    {
+        await EnsureUserExists(userId, cancellationToken);
+
+        return await repository.GetWishlist(userId, cancellationToken);
+    }
+
+    private async Task EnsureUserExists(Guid userId, CancellationToken cancellationToken)
+    {
+        if (!await repository.UserExists(userId, cancellationToken))
+            throw new NotFoundException(nameof(User), userId);
+    }
+}
