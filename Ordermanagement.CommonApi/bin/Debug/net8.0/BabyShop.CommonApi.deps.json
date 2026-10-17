@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "BabyShop.CommonApi/1.0.0": {
+        "runtime": {
+          "BabyShop.CommonApi.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "BabyShop.CommonApi/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
