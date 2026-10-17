@@ -10,8 +10,6 @@ public class RecordResponseDto
     /// </summary>
     public record CreatedResponseDto(Guid Id);
 
-    #region Catalog
-
     /// <summary>
     /// Represents Category Translations Responses
     /// </summary>
@@ -75,10 +73,6 @@ public class RecordResponseDto
     public record ProductReviewResponseDto(Guid Id, Guid ProductId, Guid UserId, string ReviewerName, int Rating, string? Title, string? Body,
         string Language, ReviewStatus Status, bool IsVerifiedPurchase, DateTimeOffset CreatedAt);
 
-    #endregion
-
-    #region Customers
-
     /// <summary>
     /// Represents User Response
     /// </summary>
@@ -101,10 +95,6 @@ public class RecordResponseDto
     /// Represents Wishlist Item Response
     /// </summary>
     public record WishlistItemResponseDto(Guid Id, Guid ProductId, DateTimeOffset CreatedAt);
-
-    #endregion
-
-    #region Supply
 
     /// <summary>
     /// Represents Supplier Response
@@ -129,10 +119,6 @@ public class RecordResponseDto
     /// Represents Purchase Order Line Response
     /// </summary>
     public record PurchaseOrderLineResponseDto(Guid Id, Guid ProductVariantId, int QuantityOrdered, int QuantityReceived, decimal UnitCost);
-
-    #endregion
-
-    #region Sales
 
     /// <summary>
     /// Represents Cart Response
@@ -195,10 +181,6 @@ public class RecordResponseDto
     /// </summary>
     public record ReturnItemResponseDto(Guid Id, Guid OrderItemId, int Quantity, ReturnReason Reason, bool Restock);
 
-    #endregion
-
-    #region Promotions
-
     /// <summary>
     /// Represents Voucher Response
     /// </summary>
@@ -230,9 +212,6 @@ public class RecordResponseDto
     /// </summary>
     public record CouponValidationResponseDto(bool IsValid, string? Reason, decimal DiscountAmount);
 
-    #endregion
-
-    #region Payments
 
     /// <summary>
     /// Represents Payment Response
@@ -246,10 +225,6 @@ public class RecordResponseDto
     /// </summary>
     public record RefundResponseDto(Guid Id, Guid PaymentId, Guid? ReturnRequestId, decimal Amount, string? Reason, RefundStatus Status,
         string? ProviderRefundId, DateTimeOffset? ProcessedAt, DateTimeOffset CreatedAt);
-
-    #endregion
-
-    #region Shipping
 
     /// <summary>
     /// Represents Shipping Method Response (name in the requested language)
@@ -267,6 +242,4 @@ public class RecordResponseDto
     /// Represents Shipment Item Response
     /// </summary>
     public record ShipmentItemResponseDto(Guid Id, Guid OrderItemId, int Quantity);
-
-    #endregion
 }

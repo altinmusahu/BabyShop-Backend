@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using BabyShop.Api.Controllers;
 using BabyShop.CommonApi.Configuration;
 using BabyShop.CommonApi.ExceptionHandler;
 
@@ -28,6 +29,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapAgeRangesCrontroller();
 
 app.MapControllers();
 

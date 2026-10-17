@@ -4,8 +4,6 @@ namespace BabyShop.Domain.Dto;
 
 public class RecordRequestDto
 {
-    #region Catalog
-
     /// <summary>
     /// Represents Creation of Category Translations Request Dto
     /// </summary>
@@ -72,10 +70,6 @@ public class RecordRequestDto
     /// </summary>
     public record ModerateProductReviewRequestDto(ReviewStatus Status);
 
-    #endregion
-
-    #region Customers
-
     /// <summary>
     /// Represents Registration of a User
     /// </summary>
@@ -98,10 +92,6 @@ public class RecordRequestDto
     /// Represents adding a Product to the Wishlist
     /// </summary>
     public record AddWishlistItemRequestDto(Guid ProductId);
-
-    #endregion
-
-    #region Supply
 
     /// <summary>
     /// Represents Creation of Supplier Request Dto
@@ -126,10 +116,6 @@ public class RecordRequestDto
     /// Represents one line of a Purchase Order
     /// </summary>
     public record CreatePurchaseOrderLineRequestDto(Guid ProductVariantId, int QuantityOrdered, decimal UnitCost);
-
-    #endregion
-
-    #region Sales
 
     /// <summary>
     /// Represents Creation of Cart Request Dto (UserId for members, AnonymousId for guests)
@@ -184,10 +170,6 @@ public class RecordRequestDto
     /// </summary>
     public record UpdateReturnStatusRequestDto(ReturnStatus Status, decimal? ApprovedAmount, string? StaffNote);
 
-    #endregion
-
-    #region Promotions
-
     /// <summary>
     /// Represents issuing a Voucher manually
     /// </summary>
@@ -221,10 +203,6 @@ public class RecordRequestDto
     /// </summary>
     public record ValidateCouponRequestDto(string Code, decimal OrderAmount, Guid? UserId, string? Email);
 
-    #endregion
-
-    #region Payments
-
     /// <summary>
     /// Represents Creation of Payment Request Dto
     /// </summary>
@@ -246,10 +224,6 @@ public class RecordRequestDto
     /// Represents a webhook received from a payment provider
     /// </summary>
     public record RecordPaymentWebhookRequestDto(string EventId, string EventType, string Payload);
-
-    #endregion
-
-    #region Shipping
 
     /// <summary>
     /// Represents Creation of Shipping Method Request Dto (with its translations)
@@ -277,6 +251,4 @@ public class RecordRequestDto
     /// Represents changing the status of a Shipment
     /// </summary>
     public record UpdateShipmentStatusRequestDto(ShipmentStatus Status);
-
-    #endregion
 }
