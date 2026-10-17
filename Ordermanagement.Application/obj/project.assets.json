@@ -1,11 +1,30 @@
 {
   "version": 3,
   "targets": {
-    "net8.0": {}
+    "net8.0": {
+      "BabyShop.Domain/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/BabyShop.Domain.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/BabyShop.Domain.dll": {}
+        }
+      }
+    }
   },
-  "libraries": {},
+  "libraries": {
+    "BabyShop.Domain/1.0.0": {
+      "type": "project",
+      "path": "../Ordermanagement.Domain/BabyShop.Domain.csproj",
+      "msbuildProject": "../Ordermanagement.Domain/BabyShop.Domain.csproj"
+    }
+  },
   "projectFileDependencyGroups": {
-    "net8.0": []
+    "net8.0": [
+      "BabyShop.Domain >= 1.0.0"
+    ]
   },
   "packageFolders": {
     "C:\\Users\\altin\\.nuget\\packages\\": {},
@@ -38,7 +57,11 @@
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
-          "projectReferences": {}
+          "projectReferences": {
+            "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Domain\\BabyShop.Domain.csproj": {
+              "projectPath": "C:\\Users\\altin\\OneDrive\\Desktop\\source\\repos\\Ordermanagement.Domain\\BabyShop.Domain.csproj"
+            }
+          }
         }
       },
       "warningProperties": {
@@ -66,7 +89,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.100-rc.2.23502.2/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.426/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

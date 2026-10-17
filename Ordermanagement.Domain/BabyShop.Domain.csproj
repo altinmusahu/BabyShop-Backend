@@ -7,9 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Dto\" />
     <Folder Include="Extensions\" />
-    <Folder Include="Utils\" />
     <Folder Include="Settings\" />
     <Folder Include="Pagination\" />
   </ItemGroup>

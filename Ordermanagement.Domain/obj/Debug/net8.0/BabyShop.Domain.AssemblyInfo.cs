@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BabyShop.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9b0397064e93d6704118942d970e786e63348a43")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e349cc8598b866473ab51a8e8e3654738b2a3947")]
 [assembly: System.Reflection.AssemblyProductAttribute("BabyShop.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BabyShop.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
