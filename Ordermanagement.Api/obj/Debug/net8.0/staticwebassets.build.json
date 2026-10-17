@@ -1,8 +1,8 @@
 {
   "Version": 1,
-  "Hash": "01A5vpnB2yO8hg6Q4xam0WSUxEfB2yMmeGnTRY7bIbs=",
-  "Source": "Ordermanagement.Api",
-  "BasePath": "_content/Ordermanagement.Api",
+  "Hash": "vGcULPwz4MTV61d3GQ5irbMBJXDdz7+E77v7dv11pa4=",
+  "Source": "BabyShop.Api",
+  "BasePath": "_content/BabyShop.Api",
   "Mode": "Default",
   "ManifestType": "Build",
   "ReferencedProjectsConfiguration": [],

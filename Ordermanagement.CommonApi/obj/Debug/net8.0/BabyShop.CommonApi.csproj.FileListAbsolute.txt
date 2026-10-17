@@ -1,0 +1,12 @@
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\bin\Debug\net8.0\BabyShop.CommonApi.deps.json
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\bin\Debug\net8.0\BabyShop.CommonApi.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\bin\Debug\net8.0\BabyShop.CommonApi.pdb
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\obj\Debug\net8.0\BabyShop.CommonApi.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\obj\Debug\net8.0\BabyShop.CommonApi.AssemblyInfoInputs.cache
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\obj\Debug\net8.0\BabyShop.CommonApi.AssemblyInfo.cs
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\obj\Debug\net8.0\BabyShop.CommonApi.csproj.CoreCompileInputs.cache
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\obj\Debug\net8.0\BabyShop.CommonApi.sourcelink.json
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\obj\Debug\net8.0\BabyShop.CommonApi.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\obj\Debug\net8.0\refint\BabyShop.CommonApi.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\obj\Debug\net8.0\BabyShop.CommonApi.pdb
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.CommonApi\obj\Debug\net8.0\ref\BabyShop.CommonApi.dll

@@ -18,4 +18,4 @@ C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.DatabaseMigration\o
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.DatabaseMigration\obj\Debug\net8.0\BabyShop.DatabaseMigration.pdb
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.DatabaseMigration\obj\Debug\net8.0\BabyShop.DatabaseMigration.genruntimeconfig.cache
 C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.DatabaseMigration\obj\Debug\net8.0\ref\BabyShop.DatabaseMigration.dll
-C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.DatabaseMigration\obj\Debug\net8.0\BabyShop.4CB178D0.Up2Date
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.DatabaseMigration\obj\Debug\net8.0\BabyShop.DatabaseMigration.csproj.CopyComplete

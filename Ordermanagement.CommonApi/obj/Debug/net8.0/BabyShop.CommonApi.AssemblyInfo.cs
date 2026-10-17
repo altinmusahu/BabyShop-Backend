@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BabyShop.CommonApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e21e94cbd807ec5f4102701a10a76c5ee17cb2df")]
 [assembly: System.Reflection.AssemblyProductAttribute("BabyShop.CommonApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BabyShop.CommonApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
