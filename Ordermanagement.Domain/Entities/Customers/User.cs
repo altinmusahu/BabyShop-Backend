@@ -113,6 +113,8 @@ public class User
 
     private User(string email, string? passwordHash, string firstName, string lastName, string? phoneNumber, string preferredLanguage, bool marketingConsent)
     {
+        Id = Guid.NewGuid();
+        CreatedAt = DateTimeOffset.UtcNow;
         Email = email;
         NormalizedEmail = email.Trim().ToUpperInvariant();
         PasswordHash = passwordHash;

@@ -10,9 +10,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.ToTable("Users");
 
-        builder.Property(k => k.Id).ValueGeneratedOnAdd();
+        builder.Property(k => k.Id).ValueGeneratedNever();
 
-        builder.Property(k => k.CreatedAt).HasDefaultValueSql("now()").IsRequired();
+        builder.Property(k => k.CreatedAt).IsRequired();
         builder.Property(k => k.UpdatedAt).IsRequired(false);
         builder.Property(k => k.Email).HasMaxLength(320).IsRequired();
         builder.Property(k => k.NormalizedEmail).HasMaxLength(320).IsRequired();

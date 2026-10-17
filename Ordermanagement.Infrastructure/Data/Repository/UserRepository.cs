@@ -1,18 +1,28 @@
 using BabyShop.Domain.Entities;
 using BabyShop.Domain.Utils.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Infrastructure.Data.Repository;
 
-public class UserRepository(BabyShopDbContext context) : IUserRepository
+public class UserRepository(BabyShopDbContext context, ILogger<User> logger) : IUserRepository
 {
     ///<inheritdoc />
     public async Task CreateUser(User user, CancellationToken cancellationToken)
     {
-        await context.Users.AddAsync(user, cancellationToken);
+        try
+        {
+            await context.Users.AddAsync(user, cancellationToken);
 
-        await context.SaveChangesAsync(cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "User registration failed");
+            throw;
+        }
+
     }
 
     ///<inheritdoc />
