@@ -1,0 +1,12 @@
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\bin\Debug\net8.0\BabyShop.Domain.deps.json
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\bin\Debug\net8.0\BabyShop.Domain.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\bin\Debug\net8.0\BabyShop.Domain.pdb
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\BabyShop.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\BabyShop.Domain.AssemblyInfoInputs.cache
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\BabyShop.Domain.AssemblyInfo.cs
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\BabyShop.Domain.csproj.CoreCompileInputs.cache
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\BabyShop.Domain.sourcelink.json
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\BabyShop.Domain.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\refint\BabyShop.Domain.dll
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\BabyShop.Domain.pdb
+C:\Users\altin\OneDrive\Desktop\source\repos\Ordermanagement.Domain\obj\Debug\net8.0\ref\BabyShop.Domain.dll

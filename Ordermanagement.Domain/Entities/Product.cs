@@ -64,16 +64,17 @@ public class Product
 
     private Product() { }
 
-    private Product(Guid categoryId, Guid brandId, decimal vatRate, bool isOrganic, bool isFeatured, DateTimeOffset? publishedAt)
+    private Product(Guid categoryId, Guid brandId, string status, decimal vatRate, bool isOrganic, bool isFeatured, DateTimeOffset? publishedAt)
     {
         CategoryId = categoryId;
         BrandId = brandId;
+        Status = status;
         VatRate = vatRate;
         IsOrganic = isOrganic;
         IsFeatured = isFeatured;
         PublishedAt = publishedAt;
     }
 
-    public static Product Create(Guid categoryId, Guid brandId, decimal vatRate, bool isOrganic, bool isFeatured, DateTimeOffset? publishedAt)
-        => new Product(categoryId, brandId, vatRate, isOrganic, isFeatured, publishedAt);
+    public static Product Create(Guid categoryId, Guid brandId, string status, decimal vatRate, bool isOrganic, bool isFeatured, DateTimeOffset? publishedAt)
+        => new Product(categoryId, brandId, status, vatRate, isOrganic, isFeatured, publishedAt);
 }

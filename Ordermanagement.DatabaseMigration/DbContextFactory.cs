@@ -1,12 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using BabyShop.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
-namespace Ordermanagement.DatabaseMigration
+namespace BabyShop.DatabaseMigration;
+
+public static class DbContextFactory
 {
-    internal class DbContextFactory
+    /// <summary>
+    /// Creates a BabyShopDbContext whose migrations live in this assembly
+    /// </summary>
+    public static BabyShopDbContext Create(string connectionString)
     {
+        var options = new DbContextOptionsBuilder<BabyShopDbContext>()
+            .UseNpgsql(connectionString, npgsql =>
+                npgsql.MigrationsAssembly(typeof(DbContextFactory).Assembly.GetName().Name))
+            .Options;
+
+        return new BabyShopDbContext(options);
     }
 }
