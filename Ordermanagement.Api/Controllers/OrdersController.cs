@@ -1,46 +1,65 @@
+using System.Security.Claims;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Enums;
-using BabyShop.Domain.Pagination;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/orders")]
-public class OrdersController(IOrderService orderService) : ControllerBase
+public static class OrdersController
 {
-    /// <summary>
-    /// Checkout: places an Order from a Cart
-    /// </summary>
-    [HttpPost]
-    public async Task<ActionResult<OrderResponseDto>> PlaceOrder(PlaceOrderRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapOrdersController(this WebApplication app)
     {
-        var order = await orderService.PlaceOrder(requestDto, cancellationToken);
-        return CreatedAtAction(nameof(GetOrderById), new { id = order.Id }, order);
+        var group = app.MapGroup("/api/orders").WithTags("Orders");
+
+        // Checkout works for guests (guest cart) and members (their own cart)
+        group.MapPost("/", async (PlaceOrderRequestDto requestDto, ClaimsPrincipal user, IOrderService service, ICartService cartService,
+            CancellationToken cancellationToken) =>
+        {
+            user.EnsureCanAccess(await cartService.GetCartOwnerId(requestDto.CartId, cancellationToken));
+
+            var result = await service.PlaceOrder(requestDto, cancellationToken);
+
+            return Results.Created($"/api/orders/{result.Id}", result);
+        }).AllowAnonymous();
+
+        // Guest orders can be opened with their id (order confirmation page); member orders only by the member or staff
+        group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, IOrderService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetOrderById(id, cancellationToken);
+
+            user.EnsureCanAccess(result.UserId);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        // Customers always get their own orders; staff can filter by any user or status
+        group.MapGet("/", async (Guid? userId, OrderStatus? status, ClaimsPrincipal user, IOrderService service, CancellationToken cancellationToken,
+            int page = 1, int pageSize = 20) =>
+        {
+            var filterUserId = user.IsStaff() ? userId : user.GetRequiredUserId();
+
+            var result = await service.GetOrders(filterUserId, status, page, pageSize, cancellationToken);
+
+            return Results.Ok(result);
+        });
+
+        group.MapPut("/{id:guid}/status", async (Guid id, ChangeOrderStatusRequestDto requestDto, ClaimsPrincipal user, IOrderService service,
+            CancellationToken cancellationToken) =>
+        {
+            await service.ChangeStatus(id, requestDto with { ChangedByUserId = user.GetRequiredUserId() }, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff);
+
+        group.MapGet("/{id:guid}/history", async (Guid id, ClaimsPrincipal user, IOrderService service, CancellationToken cancellationToken) =>
+        {
+            var order = await service.GetOrderById(id, cancellationToken);
+            user.EnsureCanAccess(order.UserId);
+
+            var result = await service.GetStatusHistory(id, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
     }
-
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<OrderResponseDto>> GetOrderById(Guid id, CancellationToken cancellationToken)
-        => await orderService.GetOrderById(id, cancellationToken);
-
-    /// <summary>
-    /// Gets Orders, e.g. ?userId=... for "my orders" or ?status=Placed for the back office
-    /// </summary>
-    [HttpGet]
-    public async Task<ActionResult<PagedResponse<OrderListItemResponseDto>>> GetOrders([FromQuery] Guid? userId, [FromQuery] OrderStatus? status,
-        CancellationToken cancellationToken, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
-        => await orderService.GetOrders(userId, status, page, pageSize, cancellationToken);
-
-    [HttpPut("{id:guid}/status")]
-    public async Task<IActionResult> ChangeStatus(Guid id, ChangeOrderStatusRequestDto requestDto, CancellationToken cancellationToken)
-    {
-        await orderService.ChangeStatus(id, requestDto, cancellationToken);
-        return NoContent();
-    }
-
-    [HttpGet("{id:guid}/history")]
-    public async Task<ActionResult<List<OrderStatusHistoryResponseDto>>> GetStatusHistory(Guid id, CancellationToken cancellationToken)
-        => await orderService.GetStatusHistory(id, cancellationToken);
 }

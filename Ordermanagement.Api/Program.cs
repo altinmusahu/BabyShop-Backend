@@ -2,21 +2,36 @@ using System.Text.Json.Serialization;
 using BabyShop.Api.Controllers;
 using BabyShop.CommonApi.Configuration;
 using BabyShop.CommonApi.ExceptionHandler;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Enums are sent and received as text ("Pending") instead of numbers
-builder.Services
-    .AddControllers()
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    // Adds the "Authorize" button: paste the AccessToken from /api/auth/login
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Access token from POST /api/auth/login"
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddBabyShop(builder.Configuration);
+builder.Services.AddBabyShopAuthentication(builder.Configuration);
 
 var app = builder.Build();
 
@@ -30,8 +45,27 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapAgeRangesCrontroller();
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.MapControllers();
+app.MapAuthController();
+app.MapUsersController();
+app.MapCategoriesController();
+app.MapBrandsController();
+app.MapAgeRangesController();
+app.MapProductsController();
+app.MapStockController();
+app.MapProductReviewsController();
+app.MapSuppliersController();
+app.MapPurchaseOrdersController();
+app.MapCartsController();
+app.MapGiftListsController();
+app.MapOrdersController();
+app.MapReturnsController();
+app.MapVouchersController();
+app.MapCouponsController();
+app.MapPaymentsController();
+app.MapShippingMethodsController();
+app.MapShipmentsController();
 
 app.Run();

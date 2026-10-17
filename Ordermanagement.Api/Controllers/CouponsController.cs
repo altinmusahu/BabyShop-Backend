@@ -1,26 +1,37 @@
+using System.Security.Claims;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/coupons")]
-public class CouponsController(ICouponService couponService) : ControllerBase
+public static class CouponsController
 {
-    [HttpPost]
-    public async Task<ActionResult<CreatedResponseDto>> CreateCoupon(CreateCouponRequestDto requestDto, CancellationToken cancellationToken)
-        => StatusCode(StatusCodes.Status201Created, await couponService.CreateCoupon(requestDto, cancellationToken));
+    public static void MapCouponsController(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/coupons").WithTags("Coupons");
 
-    [HttpGet]
-    public async Task<ActionResult<List<CouponResponseDto>>> GetCoupons(CancellationToken cancellationToken)
-        => await couponService.GetCoupons(cancellationToken);
+        group.MapGet("/", async (ICouponService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetCoupons(cancellationToken);
 
-    /// <summary>
-    /// Checks a Coupon for an order amount and returns the discount
-    /// </summary>
-    [HttpPost("validate")]
-    public async Task<ActionResult<CouponValidationResponseDto>> ValidateCoupon(ValidateCouponRequestDto requestDto, CancellationToken cancellationToken)
-        => await couponService.ValidateCoupon(requestDto, cancellationToken);
+            return Results.Ok(result);
+        }).RequireAuthorization(Policies.Staff);
+
+        group.MapPost("/", async (CreateCouponRequestDto requestDto, ICouponService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateCoupon(requestDto, cancellationToken);
+
+            return Results.Created("/api/coupons", result);
+        }).RequireAuthorization(Policies.Staff);
+
+        // Used in the cart by guests and members; a member is always checked as themselves
+        group.MapPost("/validate", async (ValidateCouponRequestDto requestDto, ClaimsPrincipal user, ICouponService service,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.ValidateCoupon(requestDto with { UserId = user.GetUserId() }, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+    }
 }

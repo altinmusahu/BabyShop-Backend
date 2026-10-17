@@ -26,6 +26,21 @@ public interface IUserRepository
     Task<UserResponseDto?> GetUserById(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Returns a tracked User that is not deleted by normalized email, or null
+    /// </summary>
+    Task<User?> GetUserByEmail(string normalizedEmail, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns a tracked User that is not deleted for changes, or null
+    /// </summary>
+    Task<User?> GetUser(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Saves pending changes
+    /// </summary>
+    Task SaveChanges(CancellationToken cancellationToken);
+
+    /// <summary>
     /// Creates an Address. Clears the user's other default flags first when the new one is a default
     /// </summary>
     Task CreateAddress(Address address, CancellationToken cancellationToken);

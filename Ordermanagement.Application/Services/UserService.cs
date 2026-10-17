@@ -1,4 +1,5 @@
 using BabyShop.Domain.Entities;
+using BabyShop.Domain.Enums;
 using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Utils.Repositories;
 using BabyShop.Domain.Utils.Services;
@@ -7,7 +8,7 @@ using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Application.Services;
 
-public class UserService(IUserRepository repository, IPasswordHasher passwordHasher) : IUserService
+public class UserService(IUserRepository repository, IPasswordHasher passwordHasher, ITokenService tokenService) : IUserService
 {
     private const int MinPasswordLength = 8;
 
@@ -31,8 +32,36 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
     }
 
     ///<inheritdoc />
+    public async Task<LoginResponseDto> Login(LoginRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        var user = await repository.GetUserByEmail(requestDto.Email.Trim().ToUpperInvariant(), cancellationToken);
+
+        // Same message for unknown email and wrong password, so emails cannot be guessed
+        if (user?.PasswordHash is null || !passwordHasher.Verify(requestDto.Password, user.PasswordHash))
+            throw new UnauthorizedException("Wrong email or password.");
+
+        if (user.Status != UserStatus.Active)
+            throw new ForbiddenException("This account is suspended.");
+
+        user.RecordLogin();
+        await repository.SaveChanges(cancellationToken);
+
+        return tokenService.CreateToken(user);
+    }
+
+    ///<inheritdoc />
     public async Task<UserResponseDto> GetUserById(Guid userId, CancellationToken cancellationToken)
         => await repository.GetUserById(userId, cancellationToken) ?? throw new NotFoundException(nameof(User), userId);
+
+    ///<inheritdoc />
+    public async Task ChangeRole(Guid userId, ChangeUserRoleRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        var user = await repository.GetUser(userId, cancellationToken) ?? throw new NotFoundException(nameof(User), userId);
+
+        user.ChangeRole(requestDto.Role);
+
+        await repository.SaveChanges(cancellationToken);
+    }
 
     ///<inheritdoc />
     public async Task<CreatedResponseDto> AddAddress(Guid userId, CreateAddressRequestDto requestDto, CancellationToken cancellationToken)

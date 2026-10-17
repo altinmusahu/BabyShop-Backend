@@ -1,19 +1,27 @@
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/shipping-methods")]
-public class ShippingMethodsController(IShippingMethodService shippingMethodService) : ControllerBase
+public static class ShippingMethodsController
 {
-    [HttpPost]
-    public async Task<ActionResult<CreatedResponseDto>> CreateShippingMethod(CreateShippingMethodRequestDto requestDto, CancellationToken cancellationToken)
-        => StatusCode(StatusCodes.Status201Created, await shippingMethodService.CreateShippingMethod(requestDto, cancellationToken));
+    public static void MapShippingMethodsController(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/shipping-methods").WithTags("Shipping Methods");
 
-    [HttpGet]
-    public async Task<ActionResult<List<ShippingMethodResponseDto>>> GetShippingMethods([FromQuery] string language, CancellationToken cancellationToken)
-        => await shippingMethodService.GetShippingMethods(language, cancellationToken);
+        group.MapGet("/", async (string language, IShippingMethodService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetShippingMethods(language, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapPost("/", async (CreateShippingMethodRequestDto requestDto, IShippingMethodService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateShippingMethod(requestDto, cancellationToken);
+
+            return Results.Created("/api/shipping-methods", result);
+        }).RequireAuthorization(Policies.Staff);
+    }
 }

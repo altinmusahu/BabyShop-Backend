@@ -1,37 +1,48 @@
+using System.Security.Claims;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Enums;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-public class ProductReviewsController(IProductReviewService productReviewService) : ControllerBase
+public static class ProductReviewsController
 {
-    [HttpPost("api/products/{productId:guid}/reviews")]
-    public async Task<ActionResult<CreatedResponseDto>> CreateReview(Guid productId, CreateProductReviewRequestDto requestDto,
-        CancellationToken cancellationToken)
-        => StatusCode(StatusCodes.Status201Created, await productReviewService.CreateReview(productId, requestDto, cancellationToken));
-
-    /// <summary>
-    /// Gets the approved Reviews of a Product (what the shop shows)
-    /// </summary>
-    [HttpGet("api/products/{productId:guid}/reviews")]
-    public async Task<ActionResult<List<ProductReviewResponseDto>>> GetProductReviews(Guid productId, CancellationToken cancellationToken)
-        => await productReviewService.GetReviews(productId, ReviewStatus.Approved, cancellationToken);
-
-    /// <summary>
-    /// Gets Reviews for moderation, e.g. ?status=Pending
-    /// </summary>
-    [HttpGet("api/reviews")]
-    public async Task<ActionResult<List<ProductReviewResponseDto>>> GetReviews([FromQuery] ReviewStatus? status, CancellationToken cancellationToken)
-        => await productReviewService.GetReviews(null, status, cancellationToken);
-
-    [HttpPut("api/reviews/{id:guid}/status")]
-    public async Task<IActionResult> ModerateReview(Guid id, ModerateProductReviewRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapProductReviewsController(this WebApplication app)
     {
-        await productReviewService.ModerateReview(id, requestDto, cancellationToken);
-        return NoContent();
+        var productReviews = app.MapGroup("/api/products/{productId:guid}/reviews").WithTags("Product Reviews");
+
+        productReviews.MapGet("/", async (Guid productId, IProductReviewService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetReviews(productId, ReviewStatus.Approved, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        // The review is always written as the logged in user
+        productReviews.MapPost("/", async (Guid productId, CreateProductReviewRequestDto requestDto, ClaimsPrincipal user,
+            IProductReviewService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateReview(productId, requestDto with { UserId = user.GetRequiredUserId() }, cancellationToken);
+
+            return Results.Created($"/api/products/{productId}/reviews", result);
+        });
+
+        var moderation = app.MapGroup("/api/reviews").WithTags("Product Reviews").RequireAuthorization(Policies.Staff);
+
+        moderation.MapGet("/", async (ReviewStatus? status, IProductReviewService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetReviews(null, status, cancellationToken);
+
+            return Results.Ok(result);
+        });
+
+        moderation.MapPut("/{id:guid}/status", async (Guid id, ModerateProductReviewRequestDto requestDto, IProductReviewService service,
+            CancellationToken cancellationToken) =>
+        {
+            await service.ModerateReview(id, requestDto, cancellationToken);
+
+            return Results.NoContent();
+        });
     }
 }

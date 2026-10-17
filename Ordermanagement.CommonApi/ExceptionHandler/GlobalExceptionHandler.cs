@@ -19,6 +19,8 @@ public class GlobalExceptionHandler(IProblemDetailsService problemDetailsService
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
             BusinessRuleException => (StatusCodes.Status400BadRequest, "Request not allowed"),
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, "Not logged in"),
+            ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "The record was changed by someone else, please try again"),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } }
                 => (StatusCodes.Status409Conflict, "A record with these values already exists"),
@@ -39,7 +41,9 @@ public class GlobalExceptionHandler(IProblemDetailsService problemDetailsService
                 Status = status,
                 Title = title,
                 // Only our own messages are shown; internal errors stay in the log
-                Detail = exception is NotFoundException or BusinessRuleException ? exception.Message : null
+                Detail = exception is NotFoundException or BusinessRuleException or UnauthorizedException or ForbiddenException
+                    ? exception.Message
+                    : null
             }
         });
     }

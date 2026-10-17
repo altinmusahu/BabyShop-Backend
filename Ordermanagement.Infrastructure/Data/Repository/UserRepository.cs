@@ -33,9 +33,19 @@ public class UserRepository(BabyShopDbContext context) : IUserRepository
             .FirstOrDefaultAsync(cancellationToken);
 
     ///<inheritdoc />
+    public Task<User?> GetUserByEmail(string normalizedEmail, CancellationToken cancellationToken)
+        => context.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail && !u.IsDeleted, cancellationToken);
+
+    ///<inheritdoc />
+    public Task<User?> GetUser(Guid userId, CancellationToken cancellationToken)
+        => context.Users.FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted, cancellationToken);
+
+    ///<inheritdoc />
+    public Task SaveChanges(CancellationToken cancellationToken) => context.SaveChangesAsync(cancellationToken);
+
+    ///<inheritdoc />
     public async Task CreateAddress(Address address, CancellationToken cancellationToken)
     {
-        // A user has only one default shipping and one default billing address
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         if (address.IsDefaultShipping)

@@ -11,9 +11,19 @@ public interface IUserService
     Task<CreatedResponseDto> Register(RegisterUserRequestDto requestDto, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Checks email and password and returns an access token
+    /// </summary>
+    Task<LoginResponseDto> Login(LoginRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Gets a User by id
     /// </summary>
     Task<UserResponseDto> GetUserById(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Changes the Role of a User (takes effect at their next login)
+    /// </summary>
+    Task ChangeRole(Guid userId, ChangeUserRoleRequestDto requestDto, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds an Address to a User

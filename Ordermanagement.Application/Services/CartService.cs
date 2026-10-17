@@ -31,6 +31,14 @@ public class CartService(ICartRepository repository) : ICartService
     }
 
     ///<inheritdoc />
+    public async Task<Guid?> GetCartOwnerId(Guid cartId, CancellationToken cancellationToken)
+    {
+        var (found, userId) = await repository.GetCartOwner(cartId, cancellationToken);
+
+        return found ? userId : throw new NotFoundException(nameof(Cart), cartId);
+    }
+
+    ///<inheritdoc />
     public async Task<CartResponseDto> GetCart(Guid cartId, string language, CancellationToken cancellationToken)
         => await repository.GetCart(cartId, language, cancellationToken) ?? throw new NotFoundException(nameof(Cart), cartId);
 

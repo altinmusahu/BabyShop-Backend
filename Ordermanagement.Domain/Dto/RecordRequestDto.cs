@@ -77,6 +77,16 @@ public class RecordRequestDto
         string PreferredLanguage, bool MarketingConsent);
 
     /// <summary>
+    /// Represents a Login with email and password
+    /// </summary>
+    public record LoginRequestDto(string Email, string Password);
+
+    /// <summary>
+    /// Represents changing the Role of a User (admin only)
+    /// </summary>
+    public record ChangeUserRoleRequestDto(UserRole Role);
+
+    /// <summary>
     /// Represents Creation of Address Request Dto
     /// </summary>
     public record CreateAddressRequestDto(string? Label, string FirstName, string LastName, string? Company, string Street, string? HouseNumber,

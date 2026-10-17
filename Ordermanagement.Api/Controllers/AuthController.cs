@@ -1,0 +1,26 @@
+using BabyShop.Domain.Utils.Services;
+using static BabyShop.Domain.Dto.RecordRequestDto;
+
+namespace BabyShop.Api.Controllers;
+
+public static class AuthController
+{
+    public static void MapAuthController(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/auth").WithTags("Auth").AllowAnonymous();
+
+        group.MapPost("/register", async (RegisterUserRequestDto requestDto, IUserService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.Register(requestDto, cancellationToken);
+
+            return Results.Created($"/api/users/{result.Id}", result);
+        });
+
+        group.MapPost("/login", async (LoginRequestDto requestDto, IUserService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.Login(requestDto, cancellationToken);
+
+            return Results.Ok(result);
+        });
+    }
+}

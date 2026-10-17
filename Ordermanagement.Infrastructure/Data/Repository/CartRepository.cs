@@ -29,6 +29,17 @@ public class CartRepository(BabyShopDbContext context) : ICartRepository
     }
 
     ///<inheritdoc />
+    public async Task<(bool Found, Guid? UserId)> GetCartOwner(Guid cartId, CancellationToken cancellationToken)
+    {
+        var cart = await context.Carts
+            .Where(c => c.Id == cartId)
+            .Select(c => new { c.UserId })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return cart is null ? (false, null) : (true, cart.UserId);
+    }
+
+    ///<inheritdoc />
     public Task<Cart?> GetCartWithItems(Guid cartId, CancellationToken cancellationToken)
         => context.Carts
             .Include(c => c.Items)

@@ -1,48 +1,51 @@
+using System.Security.Claims;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Enums;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/purchase-orders")]
-public class PurchaseOrdersController(IPurchaseOrderService purchaseOrderService) : ControllerBase
+public static class PurchaseOrdersController
 {
-    [HttpPost]
-    public async Task<ActionResult<CreatedResponseDto>> CreatePurchaseOrder(CreatePurchaseOrderRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapPurchaseOrdersController(this WebApplication app)
     {
-        var created = await purchaseOrderService.CreatePurchaseOrder(requestDto, cancellationToken);
-        return CreatedAtAction(nameof(GetPurchaseOrderById), new { id = created.Id }, created);
-    }
+        var group = app.MapGroup("/api/purchase-orders").WithTags("Purchase Orders").RequireAuthorization(Policies.Staff);
 
-    [HttpGet]
-    public async Task<ActionResult<List<PurchaseOrderResponseDto>>> GetPurchaseOrders([FromQuery] Guid? supplierId, [FromQuery] PurchaseOrderStatus? status,
-        CancellationToken cancellationToken)
-        => await purchaseOrderService.GetPurchaseOrders(supplierId, status, cancellationToken);
+        group.MapGet("/", async (Guid? supplierId, PurchaseOrderStatus? status, IPurchaseOrderService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetPurchaseOrders(supplierId, status, cancellationToken);
 
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<PurchaseOrderResponseDto>> GetPurchaseOrderById(Guid id, CancellationToken cancellationToken)
-        => await purchaseOrderService.GetPurchaseOrderById(id, cancellationToken);
+            return Results.Ok(result);
+        });
 
-    /// <summary>
-    /// Marks a draft Purchase Order as sent to the Supplier
-    /// </summary>
-    [HttpPost("{id:guid}/ordered")]
-    public async Task<IActionResult> MarkOrdered(Guid id, CancellationToken cancellationToken)
-    {
-        await purchaseOrderService.MarkOrdered(id, cancellationToken);
-        return NoContent();
-    }
+        group.MapGet("/{id:guid}", async (Guid id, IPurchaseOrderService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetPurchaseOrderById(id, cancellationToken);
 
-    /// <summary>
-    /// Receives the goods and adds them to the stock
-    /// </summary>
-    [HttpPost("{id:guid}/receive")]
-    public async Task<IActionResult> Receive(Guid id, [FromQuery] Guid? receivedByUserId, CancellationToken cancellationToken)
-    {
-        await purchaseOrderService.Receive(id, receivedByUserId, cancellationToken);
-        return NoContent();
+            return Results.Ok(result);
+        });
+
+        group.MapPost("/", async (CreatePurchaseOrderRequestDto requestDto, ClaimsPrincipal user, IPurchaseOrderService service,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreatePurchaseOrder(requestDto with { CreatedByUserId = user.GetRequiredUserId() }, cancellationToken);
+
+            return Results.Created($"/api/purchase-orders/{result.Id}", result);
+        });
+
+        group.MapPost("/{id:guid}/ordered", async (Guid id, IPurchaseOrderService service, CancellationToken cancellationToken) =>
+        {
+            await service.MarkOrdered(id, cancellationToken);
+
+            return Results.NoContent();
+        });
+
+        group.MapPost("/{id:guid}/receive", async (Guid id, ClaimsPrincipal user, IPurchaseOrderService service, CancellationToken cancellationToken) =>
+        {
+            await service.Receive(id, user.GetRequiredUserId(), cancellationToken);
+
+            return Results.NoContent();
+        });
     }
 }

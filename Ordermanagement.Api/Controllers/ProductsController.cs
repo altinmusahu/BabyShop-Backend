@@ -1,36 +1,51 @@
-using BabyShop.Domain.Pagination;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/products")]
-public class ProductsController(IProductService productService) : ControllerBase
+public static class ProductsController
 {
-    [HttpPost]
-    public async Task<ActionResult<CreatedResponseDto>> CreateProduct(CreateProductRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapProductsController(this WebApplication app)
     {
-        var created = await productService.CreateProduct(requestDto, cancellationToken);
-        return CreatedAtAction(nameof(GetProductById), new { id = created.Id, language = requestDto.Translations[0].Language }, created);
+        var group = app.MapGroup("/api/products").WithTags("Products");
+
+        group.MapGet("/", async (string language, Guid? categoryId, IProductService service, CancellationToken cancellationToken,
+            int page = 1, int pageSize = 20) =>
+        {
+            var result = await service.GetProducts(language, categoryId, page, pageSize, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapGet("/{id:guid}", async (Guid id, string language, IProductService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetProductById(id, language, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapPost("/", async (CreateProductRequestDto requestDto, IProductService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateProduct(requestDto, cancellationToken);
+
+            return Results.Created($"/api/products/{result.Id}", result);
+        }).RequireAuthorization(Policies.Staff);
+
+        group.MapPost("/{id:guid}/variants", async (Guid id, CreateProductVariantRequestDto requestDto, IProductService service,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.AddVariant(id, requestDto, cancellationToken);
+
+            return Results.Created($"/api/variants/{result.Id}/stock", result);
+        }).RequireAuthorization(Policies.Staff);
+
+        group.MapPost("/{id:guid}/images", async (Guid id, CreateProductImageRequestDto requestDto, IProductService service,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.AddImage(id, requestDto, cancellationToken);
+
+            return Results.Created($"/api/products/{id}", result);
+        }).RequireAuthorization(Policies.Staff);
     }
-
-    [HttpGet]
-    public async Task<ActionResult<PagedResponse<ProductListItemResponseDto>>> GetProducts([FromQuery] string language, [FromQuery] Guid? categoryId,
-        CancellationToken cancellationToken, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
-        => await productService.GetProducts(language, categoryId, page, pageSize, cancellationToken);
-
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ProductDetailsResponseDto>> GetProductById(Guid id, [FromQuery] string language, CancellationToken cancellationToken)
-        => await productService.GetProductById(id, language, cancellationToken);
-
-    [HttpPost("{id:guid}/variants")]
-    public async Task<ActionResult<CreatedResponseDto>> AddVariant(Guid id, CreateProductVariantRequestDto requestDto, CancellationToken cancellationToken)
-        => StatusCode(StatusCodes.Status201Created, await productService.AddVariant(id, requestDto, cancellationToken));
-
-    [HttpPost("{id:guid}/images")]
-    public async Task<ActionResult<CreatedResponseDto>> AddImage(Guid id, CreateProductImageRequestDto requestDto, CancellationToken cancellationToken)
-        => StatusCode(StatusCodes.Status201Created, await productService.AddImage(id, requestDto, cancellationToken));
 }

@@ -11,6 +11,11 @@ public interface ICartService
     Task<CreatedResponseDto> GetOrCreateCart(CreateCartRequestDto requestDto, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Gets the owner of a Cart, or null for a guest cart
+    /// </summary>
+    Task<Guid?> GetCartOwnerId(Guid cartId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Gets a Cart with product names in a language
     /// </summary>
     Task<CartResponseDto> GetCart(Guid cartId, string language, CancellationToken cancellationToken);

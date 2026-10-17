@@ -80,6 +80,11 @@ public class RecordResponseDto
         string PreferredLanguage, UserRole Role, UserStatus Status, bool MarketingConsent, DateTimeOffset CreatedAt);
 
     /// <summary>
+    /// Represents a successful Login. Send AccessToken as "Authorization: Bearer {token}"
+    /// </summary>
+    public record LoginResponseDto(string AccessToken, DateTimeOffset ExpiresAt, Guid UserId, UserRole Role);
+
+    /// <summary>
     /// Represents Address Response
     /// </summary>
     public record AddressResponseDto(Guid Id, string? Label, string FirstName, string LastName, string? Company, string Street, string? HouseNumber,

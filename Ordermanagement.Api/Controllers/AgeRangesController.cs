@@ -1,16 +1,27 @@
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
+using static BabyShop.Domain.Dto.RecordRequestDto;
 
 namespace BabyShop.Api.Controllers;
 
 public static class AgeRangesController
 {
-    public static void MapAgeRangesCrontroller(this WebApplication app)
+    public static void MapAgeRangesController(this WebApplication app)
     {
-        app.MapGet("/", async (IAgeRangeService service, CancellationToken cancellationToken) =>
+        var group = app.MapGroup("/api/age-ranges").WithTags("Age Ranges");
+
+        group.MapGet("/", async (IAgeRangeService service, CancellationToken cancellationToken) =>
         {
             var result = await service.GetAgeRanges(cancellationToken);
 
             return Results.Ok(result);
-        }).WithTags("Age Ranges");
+        }).AllowAnonymous();
+
+        group.MapPost("/", async (CreateAgeRangeRequestDto requestDto, IAgeRangeService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateAgeRange(requestDto, cancellationToken);
+
+            return Results.Created($"/api/age-ranges/{result.Id}", result);
+        }).RequireAuthorization(Policies.Staff);
     }
 }

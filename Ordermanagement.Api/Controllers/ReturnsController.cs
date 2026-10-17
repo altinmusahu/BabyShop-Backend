@@ -1,33 +1,56 @@
+using System.Security.Claims;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/returns")]
-public class ReturnsController(IReturnService returnService) : ControllerBase
+public static class ReturnsController
 {
-    [HttpPost]
-    public async Task<ActionResult<CreatedResponseDto>> CreateReturn(CreateReturnRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapReturnsController(this WebApplication app)
     {
-        var created = await returnService.CreateReturn(requestDto, cancellationToken);
-        return CreatedAtAction(nameof(GetReturnById), new { id = created.Id }, created);
-    }
+        // Same access as the order: guest orders by id, member orders by the member or staff
+        var group = app.MapGroup("/api/returns").WithTags("Returns").AllowAnonymous();
 
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ReturnRequestResponseDto>> GetReturnById(Guid id, CancellationToken cancellationToken)
-        => await returnService.GetReturnById(id, cancellationToken);
+        group.MapPost("/", async (CreateReturnRequestDto requestDto, ClaimsPrincipal user, IReturnService service, IOrderService orderService,
+            CancellationToken cancellationToken) =>
+        {
+            var order = await orderService.GetOrderById(requestDto.OrderId, cancellationToken);
+            user.EnsureCanAccess(order.UserId);
 
-    [HttpGet]
-    public async Task<ActionResult<List<ReturnRequestResponseDto>>> GetReturnsForOrder([FromQuery] Guid orderId, CancellationToken cancellationToken)
-        => await returnService.GetReturnsForOrder(orderId, cancellationToken);
+            var result = await service.CreateReturn(requestDto, cancellationToken);
 
-    [HttpPut("{id:guid}/status")]
-    public async Task<IActionResult> UpdateStatus(Guid id, UpdateReturnStatusRequestDto requestDto, CancellationToken cancellationToken)
-    {
-        await returnService.UpdateStatus(id, requestDto, cancellationToken);
-        return NoContent();
+            return Results.Created($"/api/returns/{result.Id}", result);
+        });
+
+        group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, IReturnService service, IOrderService orderService,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetReturnById(id, cancellationToken);
+
+            var order = await orderService.GetOrderById(result.OrderId, cancellationToken);
+            user.EnsureCanAccess(order.UserId);
+
+            return Results.Ok(result);
+        });
+
+        group.MapGet("/", async (Guid orderId, ClaimsPrincipal user, IReturnService service, IOrderService orderService,
+            CancellationToken cancellationToken) =>
+        {
+            var order = await orderService.GetOrderById(orderId, cancellationToken);
+            user.EnsureCanAccess(order.UserId);
+
+            var result = await service.GetReturnsForOrder(orderId, cancellationToken);
+
+            return Results.Ok(result);
+        });
+
+        group.MapPut("/{id:guid}/status", async (Guid id, UpdateReturnStatusRequestDto requestDto, IReturnService service,
+            CancellationToken cancellationToken) =>
+        {
+            await service.UpdateStatus(id, requestDto, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff);
     }
 }

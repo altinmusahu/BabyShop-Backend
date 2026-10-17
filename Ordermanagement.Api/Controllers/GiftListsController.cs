@@ -1,37 +1,61 @@
+using System.Security.Claims;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/gift-lists")]
-public class GiftListsController(IGiftListService giftListService) : ControllerBase
+public static class GiftListsController
 {
-    [HttpPost]
-    public async Task<ActionResult<GiftListResponseDto>> CreateGiftList(CreateGiftListRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapGiftListsController(this WebApplication app)
     {
-        var giftList = await giftListService.CreateGiftList(requestDto, cancellationToken);
-        return CreatedAtAction(nameof(GetGiftListById), new { id = giftList.Id }, giftList);
+        var group = app.MapGroup("/api/gift-lists").WithTags("Gift Lists");
+
+        // Friends and family open the list from its link without an account
+        group.MapGet("/shared/{shareCode}", async (string shareCode, IGiftListService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetGiftListByShareCode(shareCode, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapPost("/", async (CreateGiftListRequestDto requestDto, ClaimsPrincipal user, IGiftListService service,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateGiftList(requestDto with { OwnerUserId = user.GetRequiredUserId() }, cancellationToken);
+
+            return Results.Created($"/api/gift-lists/{result.Id}", result);
+        });
+
+        group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, IGiftListService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetGiftListById(id, cancellationToken);
+
+            user.EnsureOwnerOrStaff(result.OwnerUserId);
+
+            return Results.Ok(result);
+        });
+
+        // Without userId: the lists of the logged in user
+        group.MapGet("/", async (Guid? userId, ClaimsPrincipal user, IGiftListService service, CancellationToken cancellationToken) =>
+        {
+            var ownerUserId = userId ?? user.GetRequiredUserId();
+            user.EnsureOwnerOrStaff(ownerUserId);
+
+            var result = await service.GetGiftListsForUser(ownerUserId, cancellationToken);
+
+            return Results.Ok(result);
+        });
+
+        group.MapPost("/{id:guid}/items", async (Guid id, AddGiftListItemRequestDto requestDto, ClaimsPrincipal user, IGiftListService service,
+            CancellationToken cancellationToken) =>
+        {
+            var giftList = await service.GetGiftListById(id, cancellationToken);
+            user.EnsureOwnerOrStaff(giftList.OwnerUserId);
+
+            var result = await service.AddItem(id, requestDto, cancellationToken);
+
+            return Results.Created($"/api/gift-lists/{id}", result);
+        });
     }
-
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<GiftListResponseDto>> GetGiftListById(Guid id, CancellationToken cancellationToken)
-        => await giftListService.GetGiftListById(id, cancellationToken);
-
-    /// <summary>
-    /// Opens a shared Gift List from its link
-    /// </summary>
-    [HttpGet("shared/{shareCode}")]
-    public async Task<ActionResult<GiftListResponseDto>> GetGiftListByShareCode(string shareCode, CancellationToken cancellationToken)
-        => await giftListService.GetGiftListByShareCode(shareCode, cancellationToken);
-
-    [HttpGet]
-    public async Task<ActionResult<List<GiftListResponseDto>>> GetGiftListsForUser([FromQuery] Guid userId, CancellationToken cancellationToken)
-        => await giftListService.GetGiftListsForUser(userId, cancellationToken);
-
-    [HttpPost("{id:guid}/items")]
-    public async Task<ActionResult<CreatedResponseDto>> AddItem(Guid id, AddGiftListItemRequestDto requestDto, CancellationToken cancellationToken)
-        => StatusCode(StatusCodes.Status201Created, await giftListService.AddItem(id, requestDto, cancellationToken));
 }

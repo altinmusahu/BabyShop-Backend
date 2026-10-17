@@ -1,33 +1,52 @@
+using System.Security.Claims;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/shipments")]
-public class ShipmentsController(IShipmentService shipmentService) : ControllerBase
+public static class ShipmentsController
 {
-    [HttpPost]
-    public async Task<ActionResult<CreatedResponseDto>> CreateShipment(CreateShipmentRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapShipmentsController(this WebApplication app)
     {
-        var created = await shipmentService.CreateShipment(requestDto, cancellationToken);
-        return CreatedAtAction(nameof(GetShipmentById), new { id = created.Id }, created);
-    }
+        var group = app.MapGroup("/api/shipments").WithTags("Shipments");
 
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ShipmentResponseDto>> GetShipmentById(Guid id, CancellationToken cancellationToken)
-        => await shipmentService.GetShipmentById(id, cancellationToken);
+        group.MapPost("/", async (CreateShipmentRequestDto requestDto, IShipmentService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateShipment(requestDto, cancellationToken);
 
-    [HttpGet]
-    public async Task<ActionResult<List<ShipmentResponseDto>>> GetShipmentsForOrder([FromQuery] Guid orderId, CancellationToken cancellationToken)
-        => await shipmentService.GetShipmentsForOrder(orderId, cancellationToken);
+            return Results.Created($"/api/shipments/{result.Id}", result);
+        }).RequireAuthorization(Policies.Staff);
 
-    [HttpPut("{id:guid}/status")]
-    public async Task<IActionResult> UpdateStatus(Guid id, UpdateShipmentStatusRequestDto requestDto, CancellationToken cancellationToken)
-    {
-        await shipmentService.UpdateStatus(id, requestDto, cancellationToken);
-        return NoContent();
+        group.MapPut("/{id:guid}/status", async (Guid id, UpdateShipmentStatusRequestDto requestDto, IShipmentService service,
+            CancellationToken cancellationToken) =>
+        {
+            await service.UpdateStatus(id, requestDto, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff);
+
+        // Tracking: same access as the order
+        group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, IShipmentService service, IOrderService orderService,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetShipmentById(id, cancellationToken);
+
+            var order = await orderService.GetOrderById(result.OrderId, cancellationToken);
+            user.EnsureCanAccess(order.UserId);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapGet("/", async (Guid orderId, ClaimsPrincipal user, IShipmentService service, IOrderService orderService,
+            CancellationToken cancellationToken) =>
+        {
+            var order = await orderService.GetOrderById(orderId, cancellationToken);
+            user.EnsureCanAccess(order.UserId);
+
+            var result = await service.GetShipmentsForOrder(orderId, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
     }
 }

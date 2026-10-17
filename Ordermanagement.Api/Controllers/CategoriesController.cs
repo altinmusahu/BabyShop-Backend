@@ -1,28 +1,29 @@
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
 using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/categories")]
-public class CategoriesController(ICategoryService categoryService) : ControllerBase
+public static class CategoriesController
 {
-    /// <summary>
-    /// Creates a Category with one translation per language
-    /// </summary>
-    [HttpPost]
-    public async Task<IActionResult> CreateCategory(List<CreateCategoryTranslationsRequestDto> requestDtos, CancellationToken cancellationToken)
+    public static void MapCategoriesController(this WebApplication app)
     {
-        await categoryService.CreateCategoryTranslations(requestDtos, cancellationToken);
-        return NoContent();
-    }
+        var group = app.MapGroup("/api/categories").WithTags("Categories");
 
-    /// <summary>
-    /// Gets all Categories in a language
-    /// </summary>
-    [HttpGet]
-    public async Task<ActionResult<List<CategoryTanslationsResponseDto>>> GetCategories([FromQuery] string language, CancellationToken cancellationToken)
-        => await categoryService.GetCategoryTranslationsInList(language, cancellationToken);
+        group.MapGet("/", async (string language, ICategoryService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetCategoryTranslationsInList(language, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapPost("/", async ([FromBody] List<CreateCategoryTranslationsRequestDto> requestDtos, ICategoryService service,
+            CancellationToken cancellationToken) =>
+        {
+            await service.CreateCategoryTranslations(requestDtos, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff);
+    }
 }

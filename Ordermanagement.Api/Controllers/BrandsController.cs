@@ -1,26 +1,34 @@
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/brands")]
-public class BrandsController(IBrandService brandService) : ControllerBase
+public static class BrandsController
 {
-    [HttpPost]
-    public async Task<ActionResult<CreatedResponseDto>> CreateBrand(CreateBrandRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapBrandsController(this WebApplication app)
     {
-        var created = await brandService.CreateBrand(requestDto, cancellationToken);
-        return CreatedAtAction(nameof(GetBrandById), new { id = created.Id }, created);
+        var group = app.MapGroup("/api/brands").WithTags("Brands");
+
+        group.MapGet("/", async (IBrandService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetBrands(cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapGet("/{id:guid}", async (Guid id, IBrandService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetBrandById(id, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapPost("/", async (CreateBrandRequestDto requestDto, IBrandService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateBrand(requestDto, cancellationToken);
+
+            return Results.Created($"/api/brands/{result.Id}", result);
+        }).RequireAuthorization(Policies.Staff);
     }
-
-    [HttpGet]
-    public async Task<ActionResult<List<BrandResponseDto>>> GetBrands(CancellationToken cancellationToken)
-        => await brandService.GetBrands(cancellationToken);
-
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<BrandResponseDto>> GetBrandById(Guid id, CancellationToken cancellationToken)
-        => await brandService.GetBrandById(id, cancellationToken);
 }

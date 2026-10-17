@@ -1,52 +1,80 @@
+using System.Security.Claims;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Enums;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/payments")]
-public class PaymentsController(IPaymentService paymentService) : ControllerBase
+public static class PaymentsController
 {
-    [HttpPost]
-    public async Task<ActionResult<CreatedResponseDto>> CreatePayment(CreatePaymentRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapPaymentsController(this WebApplication app)
     {
-        var created = await paymentService.CreatePayment(requestDto, cancellationToken);
-        return CreatedAtAction(nameof(GetPaymentById), new { id = created.Id }, created);
-    }
+        var group = app.MapGroup("/api/payments").WithTags("Payments");
 
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<PaymentResponseDto>> GetPaymentById(Guid id, CancellationToken cancellationToken)
-        => await paymentService.GetPaymentById(id, cancellationToken);
+        group.MapPost("/", async (CreatePaymentRequestDto requestDto, ClaimsPrincipal user, IPaymentService service, IOrderService orderService,
+            CancellationToken cancellationToken) =>
+        {
+            var order = await orderService.GetOrderById(requestDto.OrderId, cancellationToken);
+            user.EnsureCanAccess(order.UserId);
 
-    [HttpGet]
-    public async Task<ActionResult<List<PaymentResponseDto>>> GetPaymentsForOrder([FromQuery] Guid orderId, CancellationToken cancellationToken)
-        => await paymentService.GetPaymentsForOrder(orderId, cancellationToken);
+            var result = await service.CreatePayment(requestDto, cancellationToken);
 
-    [HttpPut("{id:guid}/status")]
-    public async Task<IActionResult> UpdateStatus(Guid id, UpdatePaymentStatusRequestDto requestDto, CancellationToken cancellationToken)
-    {
-        await paymentService.UpdateStatus(id, requestDto, cancellationToken);
-        return NoContent();
-    }
+            return Results.Created($"/api/payments/{result.Id}", result);
+        }).AllowAnonymous();
 
-    [HttpPost("{id:guid}/refunds")]
-    public async Task<ActionResult<CreatedResponseDto>> CreateRefund(Guid id, CreateRefundRequestDto requestDto, CancellationToken cancellationToken)
-        => StatusCode(StatusCodes.Status201Created, await paymentService.CreateRefund(id, requestDto, cancellationToken));
+        group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, IPaymentService service, IOrderService orderService,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetPaymentById(id, cancellationToken);
 
-    [HttpGet("{id:guid}/refunds")]
-    public async Task<ActionResult<List<RefundResponseDto>>> GetRefunds(Guid id, CancellationToken cancellationToken)
-        => await paymentService.GetRefunds(id, cancellationToken);
+            var order = await orderService.GetOrderById(result.OrderId, cancellationToken);
+            user.EnsureCanAccess(order.UserId);
 
-    /// <summary>
-    /// Receives a webhook from a payment provider. Always answers 200 so the provider stops retrying duplicates
-    /// </summary>
-    [HttpPost("webhooks/{provider}")]
-    public async Task<IActionResult> ReceiveWebhook(PaymentProvider provider, RecordPaymentWebhookRequestDto requestDto, CancellationToken cancellationToken)
-    {
-        await paymentService.RecordWebhook(provider, requestDto, cancellationToken);
-        return Ok();
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapGet("/", async (Guid orderId, ClaimsPrincipal user, IPaymentService service, IOrderService orderService,
+            CancellationToken cancellationToken) =>
+        {
+            var order = await orderService.GetOrderById(orderId, cancellationToken);
+            user.EnsureCanAccess(order.UserId);
+
+            var result = await service.GetPaymentsForOrder(orderId, cancellationToken);
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        group.MapPut("/{id:guid}/status", async (Guid id, UpdatePaymentStatusRequestDto requestDto, IPaymentService service,
+            CancellationToken cancellationToken) =>
+        {
+            await service.UpdateStatus(id, requestDto, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff);
+
+        group.MapPost("/{id:guid}/refunds", async (Guid id, CreateRefundRequestDto requestDto, ClaimsPrincipal user, IPaymentService service,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateRefund(id, requestDto with { CreatedByUserId = user.GetRequiredUserId() }, cancellationToken);
+
+            return Results.Created($"/api/payments/{id}/refunds", result);
+        }).RequireAuthorization(Policies.Staff);
+
+        group.MapGet("/{id:guid}/refunds", async (Guid id, IPaymentService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetRefunds(id, cancellationToken);
+
+            return Results.Ok(result);
+        }).RequireAuthorization(Policies.Staff);
+
+        // Called by the payment provider, not by users. TODO: verify the provider signature before trusting the event
+        group.MapPost("/webhooks/{provider}", async (PaymentProvider provider, RecordPaymentWebhookRequestDto requestDto, IPaymentService service,
+            CancellationToken cancellationToken) =>
+        {
+            await service.RecordWebhook(provider, requestDto, cancellationToken);
+
+            return Results.Ok();
+        }).AllowAnonymous();
     }
 }

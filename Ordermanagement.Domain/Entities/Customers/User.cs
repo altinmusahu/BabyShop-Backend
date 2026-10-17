@@ -128,4 +128,8 @@ public class User
 
     public static User Create(string email, string? passwordHash, string firstName, string lastName, string? phoneNumber, string preferredLanguage, bool marketingConsent)
         => new User(email, passwordHash, firstName, lastName, phoneNumber, preferredLanguage, marketingConsent);
+
+    public void RecordLogin() => LastLoginAt = DateTimeOffset.UtcNow;
+
+    public void ChangeRole(UserRole role) => Role = role;
 }

@@ -16,6 +16,11 @@ public interface ICartRepository
     Task<Guid?> FindCartId(Guid? userId, Guid? anonymousId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Returns whether the Cart exists and its owner (null UserId for guest carts)
+    /// </summary>
+    Task<(bool Found, Guid? UserId)> GetCartOwner(Guid cartId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Returns a tracked Cart with its items for changes, or null
     /// </summary>
     Task<Cart?> GetCartWithItems(Guid cartId, CancellationToken cancellationToken);

@@ -1,36 +1,56 @@
+using System.Security.Claims;
+using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
-using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
-using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
-[ApiController]
-[Route("api/carts")]
-public class CartsController(ICartService cartService) : ControllerBase
+public static class CartsController
 {
-    /// <summary>
-    /// Returns the Cart of the User or guest, creating it if needed
-    /// </summary>
-    [HttpPost]
-    public async Task<ActionResult<CreatedResponseDto>> GetOrCreateCart(CreateCartRequestDto requestDto, CancellationToken cancellationToken)
-        => await cartService.GetOrCreateCart(requestDto, cancellationToken);
-
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<CartResponseDto>> GetCart(Guid id, [FromQuery] string language, CancellationToken cancellationToken)
-        => await cartService.GetCart(id, language, cancellationToken);
-
-    [HttpPost("{id:guid}/items")]
-    public async Task<IActionResult> AddItem(Guid id, AddCartItemRequestDto requestDto, CancellationToken cancellationToken)
+    public static void MapCartsController(this WebApplication app)
     {
-        await cartService.AddItem(id, requestDto, cancellationToken);
-        return NoContent();
-    }
+        // Guests can shop too: a guest cart is open to whoever has its id, a member cart only to its owner
+        var group = app.MapGroup("/api/carts").WithTags("Carts").AllowAnonymous();
 
-    [HttpDelete("{id:guid}/items/{itemId:guid}")]
-    public async Task<IActionResult> RemoveItem(Guid id, Guid itemId, CancellationToken cancellationToken)
-    {
-        await cartService.RemoveItem(id, itemId, cancellationToken);
-        return NoContent();
+        group.MapPost("/", async (CreateCartRequestDto requestDto, ClaimsPrincipal user, ICartService service, CancellationToken cancellationToken) =>
+        {
+            var userId = user.GetUserId();
+
+            // Logged in: the cart belongs to the user. Guest: identified by the AnonymousId cookie value
+            var result = await service.GetOrCreateCart(userId is not null
+                ? requestDto with { UserId = userId, AnonymousId = null }
+                : requestDto with { UserId = null }, cancellationToken);
+
+            return Results.Ok(result);
+        });
+
+        group.MapGet("/{id:guid}", async (Guid id, string language, ClaimsPrincipal user, ICartService service, CancellationToken cancellationToken) =>
+        {
+            user.EnsureCanAccess(await service.GetCartOwnerId(id, cancellationToken));
+
+            var result = await service.GetCart(id, language, cancellationToken);
+
+            return Results.Ok(result);
+        });
+
+        group.MapPost("/{id:guid}/items", async (Guid id, AddCartItemRequestDto requestDto, ClaimsPrincipal user, ICartService service,
+            CancellationToken cancellationToken) =>
+        {
+            user.EnsureCanAccess(await service.GetCartOwnerId(id, cancellationToken));
+
+            await service.AddItem(id, requestDto, cancellationToken);
+
+            return Results.NoContent();
+        });
+
+        group.MapDelete("/{id:guid}/items/{itemId:guid}", async (Guid id, Guid itemId, ClaimsPrincipal user, ICartService service,
+            CancellationToken cancellationToken) =>
+        {
+            user.EnsureCanAccess(await service.GetCartOwnerId(id, cancellationToken));
+
+            await service.RemoveItem(id, itemId, cancellationToken);
+
+            return Results.NoContent();
+        });
     }
 }
