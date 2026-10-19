@@ -1,18 +1,17 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-COPY Ordermanagement.Api/Ordermanagement.Api.csproj Ordermanagement.Api/
-COPY Ordermanagement.Application/Ordermanagement.Application.csproj Ordermanagement.Application/
-COPY Ordermanagement.CommonApi/Ordermanagement.CommonApi.csproj Ordermanagement.CommonApi/
-COPY Ordermanagement.Domain/Ordermanagement.Domain.csproj Ordermanagement.Domain/
-COPY Ordermanagement.Infrastructure/Ordermanagement.Infrastructure.csproj Ordermanagement.Infrastructure/
-COPY Ordermanagement.DatabaseMigration/Ordermanagement.DatabaseMigration.csproj Ordermanagement.DatabaseMigration/
+COPY Ordermanagement.Api/BabyShop.Api.csproj Ordermanagement.Api/
+COPY Ordermanagement.Application/BabyShop.Application.csproj Ordermanagement.Application/
+COPY Ordermanagement.CommonApi/BabyShop.CommonApi.csproj Ordermanagement.CommonApi/
+COPY Ordermanagement.Domain/BabyShop.Domain.csproj Ordermanagement.Domain/
+COPY Ordermanagement.Infrastructure/BabyShop.Infrastructure.csproj Ordermanagement.Infrastructure/
 
-RUN dotnet restore Ordermanagement.Api/Ordermanagement.Api.csproj
+RUN dotnet restore Ordermanagement.Api/BabyShop.Api.csproj
 
 COPY . .
 
-RUN dotnet publish Ordermanagement.Api/Ordermanagement.Api.csproj \
+RUN dotnet publish Ordermanagement.Api/BabyShop.Api.csproj \
     -c Release \
     -o /app/publish \
     --no-restore \
@@ -26,4 +25,4 @@ EXPOSE 8080
 
 COPY --from=build /app/publish .
 
-ENTRYPOINT ["dotnet", "Ordermanagement.Api.dll"]
+ENTRYPOINT ["dotnet", "BabyShop.Api.dll"]
