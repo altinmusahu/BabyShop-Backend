@@ -12,4 +12,8 @@
     <Folder Include="Pagination\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="LinqKit" Version="1.4.0" />
+  </ItemGroup>
+
 </Project>

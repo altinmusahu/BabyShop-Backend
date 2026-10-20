@@ -1,4 +1,5 @@
 using BabyShop.Domain.Entities;
+using LinqKit;
 using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Domain.Utils.Repositories;
@@ -28,7 +29,7 @@ public interface IUserRepository
     /// <summary>
     /// Returns a tracked User that is not deleted by normalized email, or null
     /// </summary>
-    Task<User?> GetUserByEmail(string normalizedEmail, CancellationToken cancellationToken);
+    Task<User> GetUserByPredicate(ExpressionStarter<User> predicate, CancellationToken cancellationToken);
 
     /// <summary>
     /// Returns a tracked User that is not deleted for changes, or null

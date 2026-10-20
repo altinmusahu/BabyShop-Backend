@@ -3,6 +3,7 @@ using BabyShop.Domain.Enums;
 using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Utils.Repositories;
 using BabyShop.Domain.Utils.Services;
+using LinqKit;
 using static BabyShop.Domain.Dto.RecordRequestDto;
 using static BabyShop.Domain.Dto.RecordResponseDto;
 
@@ -34,9 +35,37 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
     ///<inheritdoc />
     public async Task<LoginResponseDto> Login(LoginRequestDto requestDto, CancellationToken cancellationToken)
     {
-        var user = await repository.GetUserByEmail(requestDto.Email.Trim().ToUpperInvariant(), cancellationToken);
+        var filter = PredicateBuilder.New<User>();
+
+        filter = filter.And(u => u.NormalizedEmail == requestDto.Email.Trim().ToUpperInvariant());
+        filter = filter.And(u => !u.IsDeleted);
+
+        var user = await repository.GetUserByPredicate(filter, cancellationToken);
 
         // Same message for unknown email and wrong password, so emails cannot be guessed
+        if (user?.PasswordHash is null || !passwordHasher.Verify(requestDto.Password, user.PasswordHash))
+            throw new UnauthorizedException("Wrong email or password.");
+
+        if (user.Status != UserStatus.Active)
+            throw new ForbiddenException("This account is suspended.");
+
+        user.RecordLogin();
+        await repository.SaveChanges(cancellationToken);
+
+        return tokenService.CreateToken(user);
+    }
+
+    ///<inheritdoc />
+    public async Task<LoginResponseDto> LoginByAdminPanel(LoginRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        var filter = PredicateBuilder.New<User>();
+
+        filter = filter.And(u => u.NormalizedEmail == requestDto.Email.Trim().ToUpperInvariant());
+        filter = filter.And(u => !u.IsDeleted);
+        filter = filter.And(u => u.Role == UserRole.Admin);
+
+        var user = await repository.GetUserByPredicate(filter, cancellationToken);
+
         if (user?.PasswordHash is null || !passwordHasher.Verify(requestDto.Password, user.PasswordHash))
             throw new UnauthorizedException("Wrong email or password.");
 

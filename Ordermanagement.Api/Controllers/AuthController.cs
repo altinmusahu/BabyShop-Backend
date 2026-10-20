@@ -22,5 +22,12 @@ public static class AuthController
 
             return Results.Ok(result);
         });
+
+        group.MapPost("/login_admin", async (LoginRequestDto requestDto, IUserService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.LoginByAdminPanel(requestDto, cancellationToken);
+
+            return Results.Ok(result);
+        });
     }
 }

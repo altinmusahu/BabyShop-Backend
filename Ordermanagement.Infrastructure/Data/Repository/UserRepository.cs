@@ -1,5 +1,6 @@
 using BabyShop.Domain.Entities;
 using BabyShop.Domain.Utils.Repositories;
+using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using static BabyShop.Domain.Dto.RecordResponseDto;
@@ -43,8 +44,13 @@ public class UserRepository(BabyShopDbContext context, ILogger<User> logger) : I
             .FirstOrDefaultAsync(cancellationToken);
 
     ///<inheritdoc />
-    public Task<User?> GetUserByEmail(string normalizedEmail, CancellationToken cancellationToken)
-        => context.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail && !u.IsDeleted, cancellationToken);
+    public Task<User> GetUserByPredicate(ExpressionStarter<User> predicate, CancellationToken cancellationToken)
+    {
+        return context.Users
+            .AsNoTracking()
+            .Where(predicate)
+            .FirstOrDefaultAsync();
+    }
 
     ///<inheritdoc />
     public Task<User?> GetUser(Guid userId, CancellationToken cancellationToken)
