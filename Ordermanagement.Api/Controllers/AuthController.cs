@@ -16,18 +16,32 @@ public static class AuthController
             return Results.Created($"/api/users/{result.Id}", result);
         });
 
-        group.MapPost("/login", async (LoginRequestDto requestDto, IUserService service, CancellationToken cancellationToken) =>
+        group.MapPost("/login", 
+            async (LoginRequestDto requestDto, IUserService service, IAuthTokenService authTokenService, HttpResponse response, CancellationToken cancellationToken) =>
         {
             var result = await service.Login(requestDto, cancellationToken);
 
-            return Results.Ok(result);
+            authTokenService.SetAccessToken(response, result);
+
+            return Results.Ok(new
+            {
+                result.UserId,
+                result.Role
+            });
         });
 
-        group.MapPost("/login_admin", async (LoginRequestDto requestDto, IUserService service, CancellationToken cancellationToken) =>
+        group.MapPost("/login_admin", 
+            async (LoginRequestDto requestDto, IUserService service, IAuthTokenService authTokenService, HttpResponse response, CancellationToken cancellationToken) =>
         {
             var result = await service.LoginByAdminPanel(requestDto, cancellationToken);
 
-            return Results.Ok(result);
+            authTokenService.SetAccessToken(response, result);
+
+            return Results.Ok(new
+            {
+                result.UserId,
+                result.Role
+            });
         });
     }
 }
