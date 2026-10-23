@@ -40,7 +40,9 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
     {
         policy
-            .WithOrigins(corsOrigins)
+            .WithOrigins(
+                "https://babyshop-frontend-production.up.railway.app",
+                "http://localhost:5173")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
