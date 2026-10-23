@@ -32,7 +32,8 @@ var corsOrigins = builder.Configuration
     .Get<string[]>()
     ?? [
         "https://babyshop-frontend-production.up.railway.app",
-        "http://localhost:5173"
+        "https://shop.babyin.ch",
+        "http://localhost:5174"
     ];
 
 builder.Services.AddCors(options =>
@@ -40,12 +41,10 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
     {
         policy
-            .WithOrigins(
-                "https://babyshop-frontend-production.up.railway.app",
-                "http://localhost:5173",
-                "http://localhost:5174")
+            .WithOrigins(corsOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
