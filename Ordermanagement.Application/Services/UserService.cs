@@ -62,7 +62,7 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
 
         filter = filter.And(u => u.NormalizedEmail == requestDto.Email.Trim().ToUpperInvariant());
         filter = filter.And(u => !u.IsDeleted);
-        filter = filter.And(u => u.Role == UserRole.Admin);
+        filter = filter.And(u => u.Role.ToString() == "Admin");
 
         var user = await repository.GetUserByPredicate(filter, cancellationToken);
 
