@@ -27,6 +27,25 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+var corsOrigins = builder.Configuration
+    .GetSection("Cors:Origins")
+    .Get<string[]>()
+    ?? [
+        "https://babyshop-frontend-production.up.railway.app",
+        "http://localhost:5173"
+    ];
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy
+            .WithOrigins(corsOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
@@ -36,6 +55,8 @@ builder.Services.AddBabyShopAuthentication(builder.Configuration);
 var app = builder.Build();
 
 app.UseExceptionHandler();
+
+app.UseCors();
 
 app.UseSwagger();
 app.UseSwaggerUI();
