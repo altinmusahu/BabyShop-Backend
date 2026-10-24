@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using BabyShop.Api.Controllers;
 using BabyShop.CommonApi.Configuration;
 using BabyShop.CommonApi.ExceptionHandler;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -57,6 +58,15 @@ builder.Services.AddBabyShopAuthentication(builder.Configuration);
 
 var app = builder.Build();
 
+// Railway terminates HTTPS in its proxy; trust its X-Forwarded-* headers so Request.Scheme is "https"
+var forwardedHeaders = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedHeaders.KnownNetworks.Clear();
+forwardedHeaders.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeaders);
+
 app.UseExceptionHandler();
 
 app.UseCors();
@@ -88,5 +98,6 @@ app.MapCouponsController();
 app.MapPaymentsController();
 app.MapShippingMethodsController();
 app.MapShipmentsController();
+app.MapFilesController();
 
 app.Run();

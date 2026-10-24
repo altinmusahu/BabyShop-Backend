@@ -27,7 +27,15 @@ public class RecordRequestDto
     /// <summary>
     /// Represents Creation of Brand Request Dto
     /// </summary>
-    public record CreateBrandRequestDto(string Name, string Slug, string? LogoUrl);
+    public record CreateBrandRequestDto(string Name, string Slug);
+
+    /// <summary>
+    /// Represents an uploaded file, independent of ASP.NET's IFormFile
+    /// </summary>
+    /// <param name="Content">File content</param>
+    /// <param name="FileName">Original file name, only the extension is used</param>
+    /// <param name="Length">File size in bytes</param>
+    public record FileUploadRequestDto(Stream Content, string FileName, long Length);
 
     /// <summary>
     /// Represents Creation of Age Range Request Dto
@@ -261,4 +269,14 @@ public class RecordRequestDto
     /// Represents changing the status of a Shipment
     /// </summary>
     public record UpdateShipmentStatusRequestDto(ShipmentStatus Status);
+
+    /// <summary>
+    /// Represents updating category translations
+    /// </summary>
+    /// <param name="CategoryTranslationId"></param>
+    /// <param name="Name"></param>
+    /// <param name="Description"></param>
+    /// <param name="MetaTitle"></param>
+    /// <param name="MetaDescription"></param>
+    public record UpdateCategoryTranslationRequestDto(Guid CategoryTranslationId, string Name, string Description, string MetaTitle, string MetaDescription);
 }

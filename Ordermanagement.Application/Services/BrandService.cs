@@ -1,3 +1,4 @@
+using BabyShop.Domain.Enums;
 using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Utils.Repositories;
 using BabyShop.Domain.Utils.Services;
@@ -7,21 +8,34 @@ using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Application.Services;
 
-public class BrandService(IBrandRepository repository) : IBrandService
+public class BrandService(IBrandRepository repository, IFileService fileService) : IBrandService
 {
     ///<inheritdoc />
-    public async Task<CreatedResponseDto> CreateBrand(CreateBrandRequestDto requestDto, CancellationToken cancellationToken)
+    public async Task<BrandResponseDto> CreateBrand(CreateBrandRequestDto requestDto, FileUploadRequestDto? logo, CancellationToken cancellationToken)
     {
         var slug = requestDto.Slug.Trim().ToLowerInvariant();
 
         if (await repository.SlugExists(slug, cancellationToken))
             throw new BusinessRuleException($"A brand with slug '{slug}' already exists.");
 
-        var brand = Brand.Create(requestDto.Name.Trim(), slug, requestDto.LogoUrl);
+        var uploadedLogo = logo is null
+            ? null
+            : await fileService.Upload(FileFolder.BrandLogos, logo.Content, logo.FileName, logo.Length, cancellationToken);
 
-        await repository.CreateBrand(brand, cancellationToken);
+        var brand = Brand.Create(requestDto.Name.Trim(), slug, uploadedLogo?.Url);
 
-        return new CreatedResponseDto(brand.Id);
+        try
+        {
+            await repository.CreateBrand(brand, cancellationToken);
+        }
+        catch when (uploadedLogo is not null)
+        {
+            // The brand was not saved, so don't leave an orphaned logo in the bucket
+            await fileService.Delete(uploadedLogo.Key, CancellationToken.None);
+            throw;
+        }
+
+        return new BrandResponseDto(brand.Id, brand.Name, brand.Slug, brand.LogoUrl, brand.IsActive);
     }
 
     ///<inheritdoc />

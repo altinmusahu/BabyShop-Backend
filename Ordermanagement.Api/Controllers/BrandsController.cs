@@ -1,6 +1,9 @@
 using BabyShop.CommonApi.Authorization;
+using BabyShop.CommonApi.Extensions;
 using BabyShop.Domain.Utils.Services;
+using Microsoft.AspNetCore.Mvc;
 using static BabyShop.Domain.Dto.RecordRequestDto;
+using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Api.Controllers;
 
@@ -10,25 +13,34 @@ public static class BrandsController
     {
         var group = app.MapGroup("/api/brands").WithTags("Brands");
 
-        group.MapGet("/", async (IBrandService service, CancellationToken cancellationToken) =>
+        group.MapGet("/", async (HttpRequest request, IBrandService service, CancellationToken cancellationToken) =>
         {
             var result = await service.GetBrands(cancellationToken);
 
-            return Results.Ok(result);
+            return Results.Ok(result.Select(b => WithAbsoluteLogoUrl(b, request)));
         }).AllowAnonymous();
 
-        group.MapGet("/{id:guid}", async (Guid id, IBrandService service, CancellationToken cancellationToken) =>
+        group.MapGet("/{id:guid}", async (Guid id, HttpRequest request, IBrandService service, CancellationToken cancellationToken) =>
         {
             var result = await service.GetBrandById(id, cancellationToken);
 
-            return Results.Ok(result);
+            return Results.Ok(WithAbsoluteLogoUrl(result, request));
         }).AllowAnonymous();
 
-        group.MapPost("/", async (CreateBrandRequestDto requestDto, IBrandService service, CancellationToken cancellationToken) =>
+        // multipart/form-data: Name, Slug and an optional Logo image
+        group.MapPost("/", async ([FromForm] CreateBrandRequestDto requestDto, IFormFile? logo, HttpRequest request,
+            IBrandService service, CancellationToken cancellationToken) =>
         {
-            var result = await service.CreateBrand(requestDto, cancellationToken);
+            await using var logoContent = logo?.OpenReadStream();
 
-            return Results.Created($"/api/brands/{result.Id}", result);
-        }).RequireAuthorization(Policies.Staff);
+            var result = await service.CreateBrand(requestDto,
+                logo is null ? null : new FileUploadRequestDto(logoContent!, logo.FileName, logo.Length), cancellationToken);
+
+            return Results.Created($"/api/brands/{result.Id}", WithAbsoluteLogoUrl(result, request));
+        }).RequireAuthorization(Policies.Staff)
+          .DisableAntiforgery();
     }
+
+    private static BrandResponseDto WithAbsoluteLogoUrl(BrandResponseDto brand, HttpRequest request)
+        => brand with { LogoUrl = request.ToAbsoluteUrl(brand.LogoUrl) };
 }

@@ -6,9 +6,13 @@ namespace BabyShop.Domain.Utils.Services;
 public interface IBrandService
 {
     /// <summary>
-    /// Creates a Brand
+    /// Creates a Brand and uploads its logo to the file storage
     /// </summary>
-    Task<CreatedResponseDto> CreateBrand(CreateBrandRequestDto requestDto, CancellationToken cancellationToken);
+    /// <param name="requestDto">Request Dto</param>
+    /// <param name="logo">Logo image, optional</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    /// <returns><seealso cref="BrandResponseDto"/> with the relative LogoUrl</returns>
+    Task<BrandResponseDto> CreateBrand(CreateBrandRequestDto requestDto, FileUploadRequestDto? logo, CancellationToken cancellationToken);
 
     /// <summary>
     /// Gets all Brands

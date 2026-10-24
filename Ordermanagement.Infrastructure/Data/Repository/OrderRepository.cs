@@ -37,6 +37,15 @@ public class OrderRepository(BabyShopDbContext context) : IOrderRepository
         => context.Orders
             .Include(o => o.Items)
             .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+    
+    ///<inheritdoc />
+    public async Task<decimal> GetGrandTotalByDay(DateTime day,  CancellationToken cancellationToken)
+    {
+        return await context.Orders
+            .AsNoTracking()
+            .Where(data => data.CreatedAt.Date == day && data.PaymentStatus == OrderPaymentStatus.Paid)
+            .SumAsync(k => k.GrandTotal, cancellationToken);
+    }
 
     ///<inheritdoc />
     public Task<OrderResponseDto?> GetOrderById(Guid orderId, CancellationToken cancellationToken)
@@ -79,8 +88,8 @@ public class OrderRepository(BabyShopDbContext context) : IOrderRepository
             .FirstOrDefaultAsync(cancellationToken);
 
     ///<inheritdoc />
-    public async Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, int page, int pageSize,
-        CancellationToken cancellationToken)
+    public async Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, DateTime? startTime, DateTime? endTime,
+        int page, int pageSize, CancellationToken cancellationToken)
     {
         var query = context.Orders.AsNoTracking();
 
@@ -89,6 +98,20 @@ public class OrderRepository(BabyShopDbContext context) : IOrderRepository
 
         if (status is not null)
             query = query.Where(o => o.Status == status);
+
+        if (startTime.HasValue)
+        {
+            var start = startTime.Value.ToUniversalTime();
+
+            query = query.Where(o => o.CreatedAt >= start);
+        }
+
+        if (endTime.HasValue)
+        {
+            var end = endTime.Value.ToUniversalTime();
+
+            query = query.Where(o => o.CreatedAt < end);
+        }
 
         var totalCount = await query.CountAsync(cancellationToken);
 

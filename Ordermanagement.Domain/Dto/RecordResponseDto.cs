@@ -11,6 +11,13 @@ public class RecordResponseDto
     public record CreatedResponseDto(Guid Id);
 
     /// <summary>
+    /// Represents an Uploaded File Response
+    /// </summary>
+    /// <param name="Key">Key to store in the database (e.g. UserDocument.StorageKey)</param>
+    /// <param name="Url">Permanent url to store as FileUrl/LogoUrl, null for private files</param>
+    public record UploadedFileResponseDto(string Key, string? Url, string ContentType, long SizeBytes);
+
+    /// <summary>
     /// Represents Category Translations Responses
     /// </summary>
     /// <param name="CategoryTranslationId">Category Translation Id</param>
@@ -247,4 +254,11 @@ public class RecordResponseDto
     /// Represents Shipment Item Response
     /// </summary>
     public record ShipmentItemResponseDto(Guid Id, Guid OrderItemId, int Quantity);
+
+    /// <summary>
+    /// Represents Orders Tabs Details Response
+    /// </summary>
+    /// <param name="Total">Total</param>
+    /// <param name="NumberOfOrders">Number of Orders</param>
+    public record OrderTabsDetailsResponseDto(decimal? Total, int NumberOfOrders);
 }

@@ -1,6 +1,8 @@
 using BabyShop.Application.Services;
+using BabyShop.Domain.Settings;
 using BabyShop.Domain.Utils.Repositories;
 using BabyShop.Domain.Utils.Services;
+using BabyShop.Infrastructure.Clients;
 using BabyShop.Infrastructure.Data;
 using BabyShop.Infrastructure.Data.Repository;
 using BabyShop.Infrastructure.Security;
@@ -23,6 +25,22 @@ public static class DependencyInjection
         services.AddDbContext<BabyShopDbContext>(options => options.UseNpgsql(connectionString));
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
+
+        // File storage: the "Storage" section wins, otherwise the AWS_* variables Railway adds for a connected bucket
+        services.AddOptions<StorageSettings>()
+            .Bind(configuration.GetSection(StorageSettings.SectionName))
+            .PostConfigure(settings =>
+            {
+                string? OrEnvironment(string? value, string key) => string.IsNullOrWhiteSpace(value) ? configuration[key] : value;
+
+                settings.ServiceUrl = OrEnvironment(settings.ServiceUrl, "AWS_ENDPOINT_URL");
+                settings.Region = OrEnvironment(settings.Region, "AWS_DEFAULT_REGION");
+                settings.BucketName = OrEnvironment(settings.BucketName, "AWS_S3_BUCKET_NAME");
+                settings.AccessKeyId = OrEnvironment(settings.AccessKeyId, "AWS_ACCESS_KEY_ID");
+                settings.SecretAccessKey = OrEnvironment(settings.SecretAccessKey, "AWS_SECRET_ACCESS_KEY");
+            });
+        services.AddSingleton<IFileStorage, S3FileStorage>();
+        services.AddScoped<IFileService, FileService>();
 
         // Repositories
         services.AddScoped<ICategoryRepository, CategoryRepository>();

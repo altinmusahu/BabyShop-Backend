@@ -35,8 +35,9 @@ public class ProductService(IProductRepository repository) : IProductService
 
         // ProductId is filled in by EF when the product is saved
         foreach (var item in requestDto.Translations)
-            product.ProductTranslations.Add(ProductTranslations.Create(product.Id, item.Language, item.Name, item.Description, item.MetaTitle,
-                item.MetaDescription));
+        {
+            product.ProductTranslations.Add(ProductTranslations.Create(product.Id, item.Language, item.Name, item.Description, item.MetaTitle, item.MetaDescription));
+        }
 
         await repository.CreateProduct(product, cancellationToken);
 

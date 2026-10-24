@@ -20,7 +20,7 @@ public interface IOrderService
     /// <summary>
     /// Gets one page of Orders, filtered by User and/or Status
     /// </summary>
-    Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, int page, int pageSize, CancellationToken cancellationToken);
+    Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, DateTime? startTime, DateTime? endTime, int page, int pageSize, CancellationToken cancellationToken);
 
     /// <summary>
     /// Changes the status of an Order. Cancelling puts the items back into stock
@@ -31,4 +31,12 @@ public interface IOrderService
     /// Gets the status history of an Order
     /// </summary>
     Task<List<OrderStatusHistoryResponseDto>> GetStatusHistory(Guid orderId, CancellationToken cancellationToken);
+    
+    /// <summary>
+    /// Gets grand total by day
+    /// </summary>
+    /// <param name="day">day</param>
+    /// <param name="cancellationToken">cancellation token</param>
+    /// <returns></returns>
+    Task<decimal?> GetGrandTotalByDay(DateTime day, CancellationToken cancellationToken);
 }

@@ -1,14 +1,15 @@
-﻿using BabyShop.Domain.Dto;
-using BabyShop.Domain.Utils.Repositories;
+﻿using BabyShop.Domain.Utils.Repositories;
 using BabyShop.Domain.Utils.Services;
 using Ordermanagement.Domain.Entities;
+using static BabyShop.Domain.Dto.RecordRequestDto;
+using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Application.Services;
 
 public class CategoryService(ICategoryRepository repository) : ICategoryService
 {
     ///<inheritdoc />
-    public async Task CreateCategoryTranslations(List<RecordRequestDto.CreateCategoryTranslationsRequestDto> requestDtos, CancellationToken cancellationToken)
+    public async Task CreateCategoryTranslations(List<CreateCategoryTranslationsRequestDto> requestDtos, CancellationToken cancellationToken)
     {
         // 1. We need to create a Category first
         var category = Category.Create(1, null);
@@ -26,8 +27,20 @@ public class CategoryService(ICategoryRepository repository) : ICategoryService
     }
 
     ///<inheritdoc />
-    public async Task<List<RecordResponseDto.CategoryTanslationsResponseDto>> GetCategoryTranslationsInList(string language, CancellationToken cancellationToken)
+    public async Task Delete(Guid categoryId, CancellationToken cancellationToken)
+    {
+        await repository.Delete(categoryId, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task<List<CategoryTanslationsResponseDto>> GetCategoryTranslationsInList(string language, CancellationToken cancellationToken)
     {
         return await repository.GetCategoriesByLanguage(language, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task Update(UpdateCategoryTranslationRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        await repository.Update(requestDto, cancellationToken);
     }
 }

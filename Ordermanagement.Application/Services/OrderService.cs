@@ -90,9 +90,11 @@ public class OrderService(IOrderRepository repository, IStockRepository stockRep
         => await repository.GetOrderById(orderId, cancellationToken) ?? throw new NotFoundException(nameof(Order), orderId);
 
     ///<inheritdoc />
-    public Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, int page, int pageSize,
+    public async Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, DateTime? startTime, DateTime? endTime, int page, int pageSize,
         CancellationToken cancellationToken)
-        => repository.GetOrders(userId, status, Math.Max(page, 1), Math.Clamp(pageSize, 1, MaxPageSize), cancellationToken);
+    {
+        return await repository.GetOrders(userId, status, startTime, endTime, Math.Max(page, 1), Math.Clamp(pageSize, 1, MaxPageSize), cancellationToken);
+    }
 
     ///<inheritdoc />
     public async Task ChangeStatus(Guid orderId, ChangeOrderStatusRequestDto requestDto, CancellationToken cancellationToken)
@@ -119,6 +121,20 @@ public class OrderService(IOrderRepository repository, IStockRepository stockRep
         _ = await repository.GetOrderById(orderId, cancellationToken) ?? throw new NotFoundException(nameof(Order), orderId);
 
         return await repository.GetStatusHistory(orderId, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task<decimal?> GetGrandTotalByDay(DateTime day, CancellationToken cancellationToken)
+    {
+        var total = await repository.GetGrandTotalByDay(day, cancellationToken);
+
+        if(total == 0)
+        {
+            return null;
+        } else
+        {
+            return total;
+        }
     }
 
     private static string ProductName(Product product, string language)

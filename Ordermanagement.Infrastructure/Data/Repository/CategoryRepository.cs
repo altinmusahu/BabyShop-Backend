@@ -26,6 +26,14 @@ public class CategoryRepository(BabyShopDbContext context, ILogger<CategoryRepos
     }
 
     ///<inheritdoc />
+    public async Task Delete(Guid categoryId, CancellationToken cancellationToken)
+    {
+        await context.CategoryTranslations
+            .Where(data => data.CategoryId == categoryId)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
+    ///<inheritdoc />
     public Task<List<CategoryTanslationsResponseDto>> GetCategoriesByLanguage(string language, CancellationToken cancellationToken)
     {
         return context.CategoryTranslations
@@ -33,5 +41,17 @@ public class CategoryRepository(BabyShopDbContext context, ILogger<CategoryRepos
             .Where(data => data.Language == language)
             .Select(k => new CategoryTanslationsResponseDto(k.Id, k.CategoryId, k.Language, k.Name, k.Description, k.MetaTitle, k.MetaDescription))
             .ToListAsync(cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task Update(RecordRequestDto.UpdateCategoryTranslationRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        await context.CategoryTranslations
+            .Where(data => data.Id == requestDto.CategoryTranslationId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(k => k.Name, requestDto.Name)
+                .SetProperty(k => k.MetaTitle, requestDto.MetaTitle)
+                .SetProperty(k => k.Description, requestDto.Description)
+                .SetProperty(k => k.MetaDescription, requestDto.MetaDescription), cancellationToken);
     }
 }

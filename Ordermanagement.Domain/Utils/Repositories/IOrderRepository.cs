@@ -40,12 +40,20 @@ public interface IOrderRepository
     /// <summary>
     /// Returns one page of Orders, filtered by User and/or Status, newest first
     /// </summary>
-    Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, int page, int pageSize, CancellationToken cancellationToken);
+    Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, DateTime? startTime, DateTime? endTime, int page, int pageSize, CancellationToken cancellationToken);
 
     /// <summary>
     /// Returns the status history of an Order, oldest first
     /// </summary>
     Task<List<OrderStatusHistoryResponseDto>> GetStatusHistory(Guid orderId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Get Grand total by day
+    /// </summary>
+    /// <param name="day">day</param>
+    /// <param name="cancellationToken">cancellation token</param>
+    /// <returns><seealso cref="decimal"/></returns>
+    Task<decimal> GetGrandTotalByDay(DateTime day, CancellationToken cancellationToken);
 
     /// <summary>
     /// Saves pending changes

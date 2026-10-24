@@ -33,13 +33,18 @@ public static class OrdersController
             return Results.Ok(result);
         }).AllowAnonymous();
 
-        // Customers always get their own orders; staff can filter by any user or status
-        group.MapGet("/", async (Guid? userId, OrderStatus? status, ClaimsPrincipal user, IOrderService service, CancellationToken cancellationToken,
-            int page = 1, int pageSize = 20) =>
-        {
-            var filterUserId = user.IsStaff() ? userId : user.GetRequiredUserId();
+            group.MapGet("/all_orders", async (Guid? userId, OrderStatus? status, DateTime? startTime, DateTime? endTime, IOrderService service, CancellationToken cancellationToken,
+                int page = 1, int pageSize = 20) =>
+            {
+                var result = await service.GetOrders(userId, status, startTime, endTime, page, pageSize, cancellationToken);
 
-            var result = await service.GetOrders(filterUserId, status, page, pageSize, cancellationToken);
+                return Results.Ok(result);
+            });
+
+        group.MapGet("/get-total-by-day", 
+            async (DateTime day ,IOrderService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetGrandTotalByDay(day, cancellationToken);
 
             return Results.Ok(result);
         });

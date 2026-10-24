@@ -19,4 +19,20 @@ public interface ICategoryService
     /// <param name="cancellationToken">cancellation token</param>
     /// <returns><seealso cref="List{T}"/>CategoryTanslationsResponseDto</returns>
     Task<List<CategoryTanslationsResponseDto>> GetCategoryTranslationsInList(string language, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes category
+    /// </summary>
+    /// <param name="categoryId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task Delete(Guid categoryId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Updates category translations
+    /// </summary>
+    /// <param name="requestDto"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task Update(UpdateCategoryTranslationRequestDto requestDto, CancellationToken cancellationToken);
 }

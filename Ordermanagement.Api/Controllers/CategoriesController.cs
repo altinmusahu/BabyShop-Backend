@@ -1,6 +1,7 @@
 using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Utils.Services;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using static BabyShop.Domain.Dto.RecordRequestDto;
 
 namespace BabyShop.Api.Controllers;
@@ -18,12 +19,26 @@ public static class CategoriesController
             return Results.Ok(result);
         }).AllowAnonymous();
 
-        group.MapPost("/", async ([FromBody] List<CreateCategoryTranslationsRequestDto> requestDtos, ICategoryService service,
-            CancellationToken cancellationToken) =>
+        group.MapPost("/", async ([FromBody] List<CreateCategoryTranslationsRequestDto> requestDtos, ICategoryService service, CancellationToken cancellationToken) =>
         {
             await service.CreateCategoryTranslations(requestDtos, cancellationToken);
 
             return Results.NoContent();
         }).RequireAuthorization(Policies.Staff);
+
+        group.MapDelete("/delete-category", async (Guid categoryId, ICategoryService service, CancellationToken cancellationToken) =>
+        {
+            await service.Delete(categoryId, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff);
+
+        group.MapPut("/edit-category", async (UpdateCategoryTranslationRequestDto requestDto, ICategoryService service, CancellationToken cancellationToken) =>
+        {
+            await service.Update(requestDto, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff)
+          .Accepts<UpdateCategoryTranslationRequestDto>("application/json");
     }
 }
