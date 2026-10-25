@@ -39,6 +39,26 @@ public static class BrandsController
             return Results.Created($"/api/brands/{result.Id}", WithAbsoluteLogoUrl(result, request));
         }).RequireAuthorization(Policies.Staff)
           .DisableAntiforgery();
+
+        // multipart/form-data: Name, Slug, IsActive, RemoveLogo and an optional new Logo image
+        group.MapPut("/{id:guid}", async (Guid id, [FromForm] UpdateBrandRequestDto requestDto, IFormFile? logo, HttpRequest request,
+            IBrandService service, CancellationToken cancellationToken) =>
+        {
+            await using var logoContent = logo?.OpenReadStream();
+
+            var result = await service.UpdateBrand(id, requestDto,
+                logo is null ? null : new FileUploadRequestDto(logoContent!, logo.FileName, logo.Length), cancellationToken);
+
+            return Results.Ok(WithAbsoluteLogoUrl(result, request));
+        }).RequireAuthorization(Policies.Staff)
+          .DisableAntiforgery();
+
+        group.MapDelete("/{id:guid}", async (Guid id, IBrandService service, CancellationToken cancellationToken) =>
+        {
+            await service.DeleteBrand(id, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff);
     }
 
     private static BrandResponseDto WithAbsoluteLogoUrl(BrandResponseDto brand, HttpRequest request)

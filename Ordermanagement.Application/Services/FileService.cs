@@ -3,14 +3,16 @@ using BabyShop.Domain.Enums;
 using BabyShop.Domain.Settings;
 using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Utils.Services;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Application.Services;
 
-public partial class FileService(IFileStorage storage, IOptions<StorageSettings> options) : IFileService
+public partial class FileService(IFileStorage storage, IOptions<StorageSettings> options, ILogger<FileService> logger) : IFileService
 {
     private const long MegaByte = 1024 * 1024;
+    private const string PublicUrlPrefix = "/api/files/";
 
     // Keys are unique, so a file never changes and browsers can cache it forever
     private const string PublicCacheControl = "public, max-age=31536000, immutable";
@@ -67,7 +69,7 @@ public partial class FileService(IFileStorage storage, IOptions<StorageSettings>
 
         await storage.Upload(key, content, fileType.ContentType, rules.IsPublic ? PublicCacheControl : "private, no-store", cancellationToken);
 
-        return new UploadedFileResponseDto(key, rules.IsPublic ? $"/api/files/{key}" : null, fileType.ContentType, length);
+        return new UploadedFileResponseDto(key, rules.IsPublic ? PublicUrlPrefix + key : null, fileType.ContentType, length);
     }
 
     ///<inheritdoc />
@@ -95,6 +97,42 @@ public partial class FileService(IFileStorage storage, IOptions<StorageSettings>
             throw new NotFoundException("File", key);
 
         return storage.Delete(key, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task TryDeleteByUrl(string? url)
+    {
+        var key = KeyFromUrl(url);
+
+        if (key is null)
+            return;
+
+        try
+        {
+            await storage.Delete(key, CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Could not delete file {Key} from storage", key);
+        }
+    }
+
+    /// <summary>
+    /// Key of a url like "/api/files/{key}" or "https://host/api/files/{key}", or null when the url is not one of our files
+    /// </summary>
+    private static string? KeyFromUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return null;
+
+        var path = url.StartsWith('/') ? url : Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.AbsolutePath : null;
+
+        if (path is null || !path.StartsWith(PublicUrlPrefix, StringComparison.Ordinal))
+            return null;
+
+        var key = path[PublicUrlPrefix.Length..];
+
+        return IsValidKey(key) ? key : null;
     }
 
     /// <summary>

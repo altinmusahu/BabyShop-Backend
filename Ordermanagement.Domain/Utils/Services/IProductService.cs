@@ -17,9 +17,15 @@ public interface IProductService
     Task<CreatedResponseDto> AddVariant(Guid productId, CreateProductVariantRequestDto requestDto, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Adds an Image to a Product
+    /// Uploads an Image to the file storage and adds it to a Product. A primary image replaces the current primary one
     /// </summary>
-    Task<CreatedResponseDto> AddImage(Guid productId, CreateProductImageRequestDto requestDto, CancellationToken cancellationToken);
+    /// <param name="productId">Product Id</param>
+    /// <param name="requestDto">Request Dto</param>
+    /// <param name="image">Image file, required</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    /// <returns><seealso cref="ProductImageResponseDto"/> with the relative FileUrl</returns>
+    Task<ProductImageResponseDto> AddImage(Guid productId, CreateProductImageRequestDto requestDto, FileUploadRequestDto? image,
+        CancellationToken cancellationToken);
 
     /// <summary>
     /// Gets one page of Products in a language

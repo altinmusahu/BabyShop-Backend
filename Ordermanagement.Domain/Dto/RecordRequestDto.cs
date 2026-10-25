@@ -30,6 +30,12 @@ public class RecordRequestDto
     public record CreateBrandRequestDto(string Name, string Slug);
 
     /// <summary>
+    /// Represents Update of Brand Request Dto. A new logo is sent as a file next to it
+    /// </summary>
+    /// <param name="RemoveLogo">Removes the current logo without uploading a new one</param>
+    public record UpdateBrandRequestDto(string Name, string Slug, bool IsActive, bool RemoveLogo);
+
+    /// <summary>
     /// Represents an uploaded file, independent of ASP.NET's IFormFile
     /// </summary>
     /// <param name="Content">File content</param>
@@ -59,9 +65,9 @@ public class RecordRequestDto
     public record CreateProductVariantRequestDto(string Barcode, Guid? AgeRangeId, string? Size, string? Color, decimal Price, int? WeightGrams, int SortOrder);
 
     /// <summary>
-    /// Represents Creation of Product Image Request Dto
+    /// Represents Creation of Product Image Request Dto. The image itself is sent as a file next to it
     /// </summary>
-    public record CreateProductImageRequestDto(Guid ProductVariantId, string FileUrl, bool IsPrimary);
+    public record CreateProductImageRequestDto(Guid ProductVariantId, bool IsPrimary);
 
     /// <summary>
     /// Represents a manual stock change (+ in, - out)

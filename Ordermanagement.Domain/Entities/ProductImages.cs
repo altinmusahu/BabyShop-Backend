@@ -41,4 +41,6 @@ public class ProductImages
 
     public static ProductImages Create(Guid productId, Guid productVariantId, string fileUrl, bool isPrimary)
         => new ProductImages(productId, productVariantId, fileUrl, isPrimary);
+
+    public void UnsetPrimary() => IsPrimary = false;
 }

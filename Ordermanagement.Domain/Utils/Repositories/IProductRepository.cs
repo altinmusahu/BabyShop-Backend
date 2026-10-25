@@ -17,9 +17,14 @@ public interface IProductRepository
     Task CreateVariant(ProductVariant variant, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Creates a Product Image in database
+    /// Creates a Product Image in database, saving the changes to tracked images in the same save
     /// </summary>
     Task CreateImage(ProductImages image, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns the tracked primary images of a Product, to change them
+    /// </summary>
+    Task<List<ProductImages>> GetPrimaryImagesForUpdate(Guid productId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Checks if a Product exists

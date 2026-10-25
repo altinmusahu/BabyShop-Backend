@@ -1,4 +1,5 @@
 using BabyShop.Domain.Entities;
+using BabyShop.Domain.Enums;
 using BabyShop.Domain.Pagination;
 using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Utils.Repositories;
@@ -8,7 +9,7 @@ using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Application.Services;
 
-public class ProductService(IProductRepository repository) : IProductService
+public class ProductService(IProductRepository repository, IFileService fileService) : IProductService
 {
     private const int MaxPageSize = 100;
 
@@ -68,7 +69,8 @@ public class ProductService(IProductRepository repository) : IProductService
     }
 
     ///<inheritdoc />
-    public async Task<CreatedResponseDto> AddImage(Guid productId, CreateProductImageRequestDto requestDto, CancellationToken cancellationToken)
+    public async Task<ProductImageResponseDto> AddImage(Guid productId, CreateProductImageRequestDto requestDto, FileUploadRequestDto? image,
+        CancellationToken cancellationToken)
     {
         if (!await repository.ProductExists(productId, cancellationToken))
             throw new NotFoundException(nameof(Product), productId);
@@ -76,11 +78,32 @@ public class ProductService(IProductRepository repository) : IProductService
         if (!await repository.VariantBelongsToProduct(productId, requestDto.ProductVariantId, cancellationToken))
             throw new BusinessRuleException("The variant does not belong to this product.");
 
-        var image = ProductImages.Create(productId, requestDto.ProductVariantId, requestDto.FileUrl, requestDto.IsPrimary);
+        if (image is null)
+            throw new BusinessRuleException("An image file is required.");
 
-        await repository.CreateImage(image, cancellationToken);
+        // A product has at most one primary image; the old ones are saved together with the new image
+        if (requestDto.IsPrimary)
+        {
+            foreach (var primaryImage in await repository.GetPrimaryImagesForUpdate(productId, cancellationToken))
+                primaryImage.UnsetPrimary();
+        }
 
-        return new CreatedResponseDto(image.Id);
+        var uploaded = await fileService.Upload(FileFolder.ProductImages, image.Content, image.FileName, image.Length, cancellationToken);
+
+        var productImage = ProductImages.Create(productId, requestDto.ProductVariantId, uploaded.Url!, requestDto.IsPrimary);
+
+        try
+        {
+            await repository.CreateImage(productImage, cancellationToken);
+        }
+        catch
+        {
+            // The image was not saved, so don't leave an orphaned file in the bucket
+            await fileService.TryDeleteByUrl(uploaded.Url);
+            throw;
+        }
+
+        return new ProductImageResponseDto(productImage.Id, productImage.ProductVariantId, productImage.FileUrl, productImage.IsPrimary);
     }
 
     ///<inheritdoc />

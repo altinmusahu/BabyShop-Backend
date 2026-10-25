@@ -34,4 +34,24 @@ public class BrandRepository(BabyShopDbContext context) : IBrandRepository
             .Where(b => b.Id == id)
             .Select(b => new BrandResponseDto(b.Id, b.Name, b.Slug, b.LogoUrl, b.IsActive))
             .FirstOrDefaultAsync(cancellationToken);
+
+    ///<inheritdoc />
+    public Task<Brand?> GetBrandForUpdate(Guid id, CancellationToken cancellationToken)
+        => context.Brands.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+
+    ///<inheritdoc />
+    public Task<bool> HasProducts(Guid id, CancellationToken cancellationToken)
+        => context.Products.AnyAsync(p => p.BrandId == id, cancellationToken);
+
+    ///<inheritdoc />
+    public Task SaveChanges(CancellationToken cancellationToken)
+        => context.SaveChangesAsync(cancellationToken);
+
+    ///<inheritdoc />
+    public async Task DeleteBrand(Brand brand, CancellationToken cancellationToken)
+    {
+        context.Brands.Remove(brand);
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

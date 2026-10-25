@@ -39,4 +39,11 @@ public interface IFileService
     /// <param name="key">File key</param>
     /// <param name="cancellationToken">Cancellation Token</param>
     Task Delete(string key, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes the file behind a url this service returned (e.g. a stored LogoUrl). Urls of other sites are ignored.
+    /// Never throws: used for cleanup after the database is already saved, a failure is only logged
+    /// </summary>
+    /// <param name="url">Relative or absolute file url, or null</param>
+    Task TryDeleteByUrl(string? url);
 }

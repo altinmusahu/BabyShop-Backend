@@ -35,6 +35,12 @@ public class ProductRepository(BabyShopDbContext context) : IProductRepository
     }
 
     ///<inheritdoc />
+    public Task<List<ProductImages>> GetPrimaryImagesForUpdate(Guid productId, CancellationToken cancellationToken)
+        => context.ProductImages
+            .Where(i => i.ProductId == productId && i.IsPrimary)
+            .ToListAsync(cancellationToken);
+
+    ///<inheritdoc />
     public Task<bool> ProductExists(Guid productId, CancellationToken cancellationToken)
         => context.Products.AnyAsync(p => p.Id == productId, cancellationToken);
 

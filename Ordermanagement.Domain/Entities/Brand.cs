@@ -43,4 +43,13 @@ public class Brand
 
     public static Brand Create(string name, string slug, string? logoUrl) =>
         new Brand(name, slug, logoUrl);
+
+    public void Update(string name, string slug, bool isActive)
+    {
+        Name = name;
+        Slug = slug;
+        IsActive = isActive;
+    }
+
+    public void ChangeLogo(string? logoUrl) => LogoUrl = logoUrl;
 }
