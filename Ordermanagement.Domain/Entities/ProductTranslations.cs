@@ -52,4 +52,12 @@ public class ProductTranslations
 
     public static ProductTranslations Create(Guid productId, string language, string name, string? description, string? metaTitle, string? metaDescription)
         => new ProductTranslations(productId, language, name, description, metaTitle, metaDescription);
+
+    public void Update(string name, string? description, string? metaTitle, string? metaDescription)
+    {
+        Name = name;
+        Description = description;
+        MetaTitle = metaTitle;
+        MetaDescription = metaDescription;
+    }
 }

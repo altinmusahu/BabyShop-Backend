@@ -22,14 +22,7 @@ public class ProductService(IProductRepository repository, IFileService fileServ
         if (requestDto.Translations.GroupBy(t => t.Language).Any(g => g.Count() > 1))
             throw new BusinessRuleException("Each language can only have one translation.");
 
-        if (requestDto.VatRate is < 0 or >= 100)
-            throw new BusinessRuleException("VatRate must be a percentage between 0 and 99.99 (e.g. 8.1).");
-
-        if (!await repository.CategoryExists(requestDto.CategoryId, cancellationToken))
-            throw new NotFoundException("Category", requestDto.CategoryId);
-
-        if (!await repository.BrandExists(requestDto.BrandId, cancellationToken))
-            throw new NotFoundException("Brand", requestDto.BrandId);
+        await ValidateSettings(requestDto.VatRate, requestDto.CategoryId, requestDto.BrandId, cancellationToken);
 
         var product = Product.Create(requestDto.CategoryId, requestDto.BrandId, requestDto.Status, requestDto.VatRate, requestDto.IsOrganic,
             requestDto.IsFeatured, requestDto.PublishedAt);
@@ -43,6 +36,45 @@ public class ProductService(IProductRepository repository, IFileService fileServ
         await repository.CreateProduct(product, cancellationToken);
 
         return new CreatedResponseDto(product.Id);
+    }
+
+    ///<inheritdoc />
+    public async Task UpdateProduct(Guid productId, UpdateProductRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        var product = await repository.GetProductForUpdate(productId, cancellationToken) ?? throw new NotFoundException(nameof(Product), productId);
+
+        await ValidateSettings(requestDto.VatRate, requestDto.CategoryId, requestDto.BrandId, cancellationToken);
+
+        product.Update(requestDto.CategoryId, requestDto.BrandId, requestDto.Status, requestDto.VatRate, requestDto.IsOrganic,
+            requestDto.IsFeatured, requestDto.PublishedAt);
+
+        await repository.SaveChanges(cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task UpsertTranslation(Guid productId, string language, UpsertProductTranslationRequestDto requestDto,
+        CancellationToken cancellationToken)
+    {
+        var product = await repository.GetProductForUpdate(productId, cancellationToken) ?? throw new NotFoundException(nameof(Product), productId);
+
+        if (string.IsNullOrWhiteSpace(requestDto.Name))
+            throw new BusinessRuleException("Name is required.");
+
+        var name = requestDto.Name.Trim();
+        var description = NullIfEmpty(requestDto.Description);
+        var metaTitle = NullIfEmpty(requestDto.MetaTitle);
+        var metaDescription = NullIfEmpty(requestDto.MetaDescription);
+
+        var translation = await repository.GetTranslationForUpdate(productId, language, cancellationToken);
+
+        if (translation is null)
+            await repository.AddTranslation(ProductTranslations.Create(productId, language, name, description, metaTitle, metaDescription), cancellationToken);
+        else
+            translation.Update(name, description, metaTitle, metaDescription);
+
+        product.Touch();
+
+        await repository.SaveChanges(cancellationToken);
     }
 
     ///<inheritdoc />
@@ -114,4 +146,21 @@ public class ProductService(IProductRepository repository, IFileService fileServ
     ///<inheritdoc />
     public async Task<ProductDetailsResponseDto> GetProductById(Guid productId, string language, CancellationToken cancellationToken)
         => await repository.GetProductDetails(productId, language, cancellationToken) ?? throw new NotFoundException(nameof(Product), productId);
+
+    /// <summary>
+    /// Checks shared by creating and updating a product
+    /// </summary>
+    private async Task ValidateSettings(decimal vatRate, Guid categoryId, Guid brandId, CancellationToken cancellationToken)
+    {
+        if (vatRate is < 0 or >= 100)
+            throw new BusinessRuleException("VatRate must be a percentage between 0 and 99.99 (e.g. 8.1).");
+
+        if (!await repository.CategoryExists(categoryId, cancellationToken))
+            throw new NotFoundException("Category", categoryId);
+
+        if (!await repository.BrandExists(brandId, cancellationToken))
+            throw new NotFoundException("Brand", brandId);
+    }
+
+    private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

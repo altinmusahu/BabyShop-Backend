@@ -77,4 +77,21 @@ public class Product
 
     public static Product Create(Guid categoryId, Guid brandId, string status, decimal vatRate, bool isOrganic, bool isFeatured, DateTimeOffset? publishedAt)
         => new Product(categoryId, brandId, status, vatRate, isOrganic, isFeatured, publishedAt);
+
+    public void Update(Guid categoryId, Guid brandId, string status, decimal vatRate, bool isOrganic, bool isFeatured, DateTimeOffset? publishedAt)
+    {
+        CategoryId = categoryId;
+        BrandId = brandId;
+        Status = status;
+        VatRate = vatRate;
+        IsOrganic = isOrganic;
+        IsFeatured = isFeatured;
+        PublishedAt = publishedAt;
+        Touch();
+    }
+
+    /// <summary>
+    /// Marks the product as changed, e.g. when one of its translations changed
+    /// </summary>
+    public void Touch() => UpdatedAt = DateTimeOffset.UtcNow;
 }

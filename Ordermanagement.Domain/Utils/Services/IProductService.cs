@@ -17,6 +17,23 @@ public interface IProductService
     Task<CreatedResponseDto> AddVariant(Guid productId, CreateProductVariantRequestDto requestDto, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Updates a Product's settings. Translations, variants and images are not changed
+    /// </summary>
+    /// <param name="productId">Product Id</param>
+    /// <param name="requestDto">Request Dto</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    Task UpdateProduct(Guid productId, UpdateProductRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Updates the translation of a Product in a language, or adds it when the language is missing
+    /// </summary>
+    /// <param name="productId">Product Id</param>
+    /// <param name="language">Language</param>
+    /// <param name="requestDto">Request Dto</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    Task UpsertTranslation(Guid productId, string language, UpsertProductTranslationRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Uploads an Image to the file storage and adds it to a Product. A primary image replaces the current primary one
     /// </summary>
     /// <param name="productId">Product Id</param>

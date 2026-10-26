@@ -35,6 +35,22 @@ public class ProductRepository(BabyShopDbContext context) : IProductRepository
     }
 
     ///<inheritdoc />
+    public Task<Product?> GetProductForUpdate(Guid productId, CancellationToken cancellationToken)
+        => context.Products.FirstOrDefaultAsync(p => p.Id == productId, cancellationToken);
+
+    ///<inheritdoc />
+    public Task<ProductTranslations?> GetTranslationForUpdate(Guid productId, string language, CancellationToken cancellationToken)
+        => context.ProductTranslations.FirstOrDefaultAsync(t => t.ProductId == productId && t.Language == language, cancellationToken);
+
+    ///<inheritdoc />
+    public async Task AddTranslation(ProductTranslations translation, CancellationToken cancellationToken)
+        => await context.ProductTranslations.AddAsync(translation, cancellationToken);
+
+    ///<inheritdoc />
+    public Task SaveChanges(CancellationToken cancellationToken)
+        => context.SaveChangesAsync(cancellationToken);
+
+    ///<inheritdoc />
     public Task<List<ProductImages>> GetPrimaryImagesForUpdate(Guid productId, CancellationToken cancellationToken)
         => context.ProductImages
             .Where(i => i.ProductId == productId && i.IsPrimary)

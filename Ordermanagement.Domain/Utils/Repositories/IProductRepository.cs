@@ -22,6 +22,26 @@ public interface IProductRepository
     Task CreateImage(ProductImages image, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Returns the tracked Product entity to change it, or null
+    /// </summary>
+    Task<Product?> GetProductForUpdate(Guid productId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns the tracked translation of a Product in a language, or null
+    /// </summary>
+    Task<ProductTranslations?> GetTranslationForUpdate(Guid productId, string language, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Adds a translation to be inserted by the next <see cref="SaveChanges"/>
+    /// </summary>
+    Task AddTranslation(ProductTranslations translation, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Saves the changes made to tracked entities
+    /// </summary>
+    Task SaveChanges(CancellationToken cancellationToken);
+
+    /// <summary>
     /// Returns the tracked primary images of a Product, to change them
     /// </summary>
     Task<List<ProductImages>> GetPrimaryImagesForUpdate(Guid productId, CancellationToken cancellationToken);

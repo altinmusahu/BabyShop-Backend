@@ -60,6 +60,17 @@ public class RecordRequestDto
     public record CreateProductTranslationRequestDto(string Language, string Name, string? Description, string? MetaTitle, string? MetaDescription);
 
     /// <summary>
+    /// Represents Update of a Product's settings (not its translations, variants or images)
+    /// </summary>
+    public record UpdateProductRequestDto(Guid CategoryId, Guid BrandId, string Status, decimal VatRate, bool IsOrganic, bool IsFeatured,
+        DateTimeOffset? PublishedAt);
+
+    /// <summary>
+    /// Represents the texts of one Product translation; the language comes from the route
+    /// </summary>
+    public record UpsertProductTranslationRequestDto(string Name, string? Description, string? MetaTitle, string? MetaDescription);
+
+    /// <summary>
     /// Represents Creation of Product Variant Request Dto
     /// </summary>
     public record CreateProductVariantRequestDto(string Barcode, Guid? AgeRangeId, string? Size, string? Color, decimal Price, int? WeightGrams, int SortOrder);

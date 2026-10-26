@@ -38,6 +38,23 @@ public static class ProductsController
             return Results.Created($"/api/products/{result.Id}", result);
         }).RequireAuthorization(Policies.Staff);
 
+        group.MapPut("/{id:guid}", async (Guid id, UpdateProductRequestDto requestDto, IProductService service, CancellationToken cancellationToken) =>
+        {
+            await service.UpdateProduct(id, requestDto, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff)
+          .Produces(StatusCodes.Status204NoContent);
+
+        group.MapPut("/{id:guid}/translations/{language}", async (Guid id, string language, UpsertProductTranslationRequestDto requestDto,
+            IProductService service, CancellationToken cancellationToken) =>
+        {
+            await service.UpsertTranslation(id, language, requestDto, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff)
+          .Produces(StatusCodes.Status204NoContent);
+
         group.MapPost("/{id:guid}/variants", async (Guid id, CreateProductVariantRequestDto requestDto, IProductService service,
             CancellationToken cancellationToken) =>
         {
