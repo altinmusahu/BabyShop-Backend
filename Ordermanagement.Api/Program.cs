@@ -33,6 +33,7 @@ var corsOrigins = builder.Configuration
     .Get<string[]>()
     ?? [
         "https://babyshop-frontend-production.up.railway.app",
+        "https://babyshop-admin-panel-production.up.railway.app",
         "https://shop.babyin.ch",
         "http://localhost:5174",
         "http://localhost:5173"
