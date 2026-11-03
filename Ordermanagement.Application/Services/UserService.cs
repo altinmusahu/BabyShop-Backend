@@ -1,5 +1,6 @@
 using BabyShop.Domain.Entities;
 using BabyShop.Domain.Enums;
+using BabyShop.Domain.Pagination;
 using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Utils.Repositories;
 using BabyShop.Domain.Utils.Services;
@@ -12,6 +13,7 @@ namespace BabyShop.Application.Services;
 public class UserService(IUserRepository repository, IPasswordHasher passwordHasher, ITokenService tokenService) : IUserService
 {
     private const int MinPasswordLength = 8;
+    private const int MaxPageSize = 100;
 
     ///<inheritdoc />
     public async Task<CreatedResponseDto> Register(RegisterUserRequestDto requestDto, CancellationToken cancellationToken)
@@ -81,6 +83,19 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
     ///<inheritdoc />
     public async Task<UserResponseDto> GetUserById(Guid userId, CancellationToken cancellationToken)
         => await repository.GetUserById(userId, cancellationToken) ?? throw new NotFoundException(nameof(User), userId);
+
+    ///<inheritdoc />
+    public Task<PagedResponse<UserListItemResponseDto>> GetUsers(string? search, UserRole? role, UserStatus? status, string? sort, int page,
+        int pageSize, CancellationToken cancellationToken)
+    {
+        if (page < 1)
+            throw new BusinessRuleException("Page must be 1 or higher.");
+
+        if (pageSize is < 1 or > MaxPageSize)
+            throw new BusinessRuleException($"PageSize must be between 1 and {MaxPageSize}.");
+
+        return repository.GetUsers(search, role, status, sort, page, pageSize, cancellationToken);
+    }
 
     ///<inheritdoc />
     public async Task ChangeRole(Guid userId, ChangeUserRoleRequestDto requestDto, CancellationToken cancellationToken)

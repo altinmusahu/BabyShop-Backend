@@ -1,3 +1,5 @@
+using BabyShop.Domain.Enums;
+using BabyShop.Domain.Pagination;
 using static BabyShop.Domain.Dto.RecordRequestDto;
 using static BabyShop.Domain.Dto.RecordResponseDto;
 
@@ -27,6 +29,20 @@ public interface IUserService
     /// Gets a User by id
     /// </summary>
     Task<UserResponseDto> GetUserById(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Gets one page of Users for the admin user list. Deleted users are never listed
+    /// </summary>
+    /// <param name="search">Case-insensitive search on email, first name, last name, full name or phone, optional</param>
+    /// <param name="role">Role filter, optional (e.g. Customer)</param>
+    /// <param name="status">Status filter, optional</param>
+    /// <param name="sort">"name|email|created|lastlogin" + "-asc|-desc", optional; newest first by default</param>
+    /// <param name="page">Page, starting at 1</param>
+    /// <param name="pageSize">Page size, 1 to 100</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    /// <returns><seealso cref="PagedResponse{T}"/> of <seealso cref="UserListItemResponseDto"/></returns>
+    Task<PagedResponse<UserListItemResponseDto>> GetUsers(string? search, UserRole? role, UserStatus? status, string? sort, int page, int pageSize,
+        CancellationToken cancellationToken);
 
     /// <summary>
     /// Changes the Role of a User (takes effect at their next login)

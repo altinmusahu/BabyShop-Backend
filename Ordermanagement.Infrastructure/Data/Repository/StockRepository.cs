@@ -82,11 +82,11 @@ public class StockRepository(BabyShopDbContext context) : IStockRepository
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var pattern = $"%{EscapeLikePattern(search.Trim())}%";
+            var pattern = LikePattern.Contains(search.Trim());
 
             // A missing name is NULL in SQL and never matches, so no null check is needed
-            query = query.Where(r => EF.Functions.ILike(r.Barcode, pattern, LikeEscapeCharacter)
-                || EF.Functions.ILike(r.ProductName!, pattern, LikeEscapeCharacter));
+            query = query.Where(r => EF.Functions.ILike(r.Barcode, pattern, LikePattern.EscapeCharacter)
+                || EF.Functions.ILike(r.ProductName!, pattern, LikePattern.EscapeCharacter));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
@@ -103,16 +103,6 @@ public class StockRepository(BabyShopDbContext context) : IStockRepository
 
     ///<inheritdoc />
     public Task SaveChanges(CancellationToken cancellationToken) => context.SaveChangesAsync(cancellationToken);
-
-    private const string LikeEscapeCharacter = "\\";
-
-    /// <summary>
-    /// Makes % and _ in the search term match literally instead of as wildcards
-    /// </summary>
-    private static string EscapeLikePattern(string term)
-        => term.Replace(LikeEscapeCharacter, LikeEscapeCharacter + LikeEscapeCharacter)
-            .Replace("%", LikeEscapeCharacter + "%")
-            .Replace("_", LikeEscapeCharacter + "_");
 
     /// <summary>
     /// Sorts the stock list; the variant id is always the last key so paging is stable

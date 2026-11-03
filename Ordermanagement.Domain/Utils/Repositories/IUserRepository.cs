@@ -1,4 +1,6 @@
 using BabyShop.Domain.Entities;
+using BabyShop.Domain.Enums;
+using BabyShop.Domain.Pagination;
 using LinqKit;
 using static BabyShop.Domain.Dto.RecordResponseDto;
 
@@ -25,6 +27,19 @@ public interface IUserRepository
     /// Returns a User by id, or null
     /// </summary>
     Task<UserResponseDto?> GetUserById(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns one page of the not deleted Users, filtered, searched and sorted in the database
+    /// </summary>
+    /// <param name="search">Case-insensitive search on email, first name, last name, full name or phone, optional</param>
+    /// <param name="role">Role filter, optional</param>
+    /// <param name="status">Status filter, optional</param>
+    /// <param name="sort">"name|email|created|lastlogin" + "-asc|-desc"; anything else sorts newest first</param>
+    /// <param name="page">Page, starting at 1</param>
+    /// <param name="pageSize">Page size</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    Task<PagedResponse<UserListItemResponseDto>> GetUsers(string? search, UserRole? role, UserStatus? status, string? sort, int page, int pageSize,
+        CancellationToken cancellationToken);
 
     /// <summary>
     /// Returns a tracked User that is not deleted by normalized email, or null

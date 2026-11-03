@@ -1,4 +1,6 @@
 using BabyShop.Domain.Entities;
+using BabyShop.Domain.Enums;
+using BabyShop.Domain.Pagination;
 using BabyShop.Domain.Utils.Repositories;
 using LinqKit;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +44,58 @@ public class UserRepository(BabyShopDbContext context, ILogger<User> logger) : I
             .Select(u => new UserResponseDto(u.Id, u.Email, u.EmailConfirmed, u.FirstName, u.LastName, u.PhoneNumber, u.PreferredLanguage, u.Role,
                 u.Status, u.MarketingConsent, u.CreatedAt))
             .FirstOrDefaultAsync(cancellationToken);
+
+    ///<inheritdoc />
+    public async Task<PagedResponse<UserListItemResponseDto>> GetUsers(string? search, UserRole? role, UserStatus? status, string? sort, int page,
+        int pageSize, CancellationToken cancellationToken)
+    {
+        var query = context.Users.AsNoTracking().Where(u => !u.IsDeleted);
+
+        if (role is not null)
+            query = query.Where(u => u.Role == role);
+
+        if (status is not null)
+            query = query.Where(u => u.Status == status);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = LikePattern.Contains(search.Trim());
+
+            // A missing phone number is NULL in SQL and never matches, so no null check is needed
+            query = query.Where(u => EF.Functions.ILike(u.Email, pattern, LikePattern.EscapeCharacter)
+                || EF.Functions.ILike(u.FirstName, pattern, LikePattern.EscapeCharacter)
+                || EF.Functions.ILike(u.LastName, pattern, LikePattern.EscapeCharacter)
+                || EF.Functions.ILike(u.FirstName + " " + u.LastName, pattern, LikePattern.EscapeCharacter)
+                || EF.Functions.ILike(u.PhoneNumber!, pattern, LikePattern.EscapeCharacter));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await SortUsers(query, sort)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(u => new UserListItemResponseDto(u.Id, u.Email, u.EmailConfirmed, u.FirstName, u.LastName, u.PhoneNumber, u.PreferredLanguage,
+                u.Role, u.Status, u.MarketingConsent, u.CreatedAt, u.LastLoginAt, context.Orders.Count(o => o.UserId == u.Id)))
+            .ToListAsync(cancellationToken);
+
+        return new PagedResponse<UserListItemResponseDto>(items, page, pageSize, totalCount);
+    }
+
+    /// <summary>
+    /// Sorts the user list; the id is always the last key so paging is stable
+    /// </summary>
+    private static IQueryable<User> SortUsers(IQueryable<User> query, string? sort)
+        => (sort switch
+        {
+            "name-asc" => query.OrderBy(u => u.LastName).ThenBy(u => u.FirstName),
+            "name-desc" => query.OrderByDescending(u => u.LastName).ThenByDescending(u => u.FirstName),
+            "email-asc" => query.OrderBy(u => u.Email),
+            "email-desc" => query.OrderByDescending(u => u.Email),
+            "created-asc" => query.OrderBy(u => u.CreatedAt),
+            "lastlogin-asc" => query.OrderBy(u => u.LastLoginAt),
+            "lastlogin-desc" => query.OrderByDescending(u => u.LastLoginAt),
+            _ => query.OrderByDescending(u => u.CreatedAt)
+        }).ThenBy(u => u.Id);
 
     ///<inheritdoc />
     public Task<User> GetUserByPredicate(ExpressionStarter<User> predicate, CancellationToken cancellationToken)

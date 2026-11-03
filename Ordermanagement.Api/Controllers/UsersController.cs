@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using BabyShop.CommonApi.Authorization;
+using BabyShop.Domain.Enums;
 using BabyShop.Domain.Utils.Services;
 using static BabyShop.Domain.Dto.RecordRequestDto;
 
@@ -11,6 +12,15 @@ public static class UsersController
     {
         // Logged in users only; each endpoint checks the user is themselves or staff
         var group = app.MapGroup("/api/users").WithTags("Users");
+
+        // Admin user list: filtered, searched, sorted and paged in the database. Pass role=Customer for customers only
+        group.MapGet("/", async (IUserService service, CancellationToken cancellationToken, string? q = null, UserRole? role = null,
+            UserStatus? status = null, string? sort = null, int page = 1, int pageSize = 25) =>
+        {
+            var result = await service.GetUsers(q, role, status, sort, page, pageSize, cancellationToken);
+
+            return Results.Ok(result);
+        }).RequireAuthorization(Policies.Staff);
 
         group.MapGet("/me", async (ClaimsPrincipal user, IUserService service, CancellationToken cancellationToken) =>
         {
