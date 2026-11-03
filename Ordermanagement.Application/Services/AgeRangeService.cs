@@ -28,6 +28,18 @@ public class AgeRangeService(IAgeRangeRepository repository) : IAgeRangeService
     }
 
     ///<inheritdoc />
+    public async Task DeleteAgeRange(Guid id, CancellationToken cancellationToken)
+    {
+        await repository.DeleteAgeRange(id, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task EditAgeRange(EditAgeRangeRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        await repository.EditAgeRange(requestDto, cancellationToken);
+    }
+
+    ///<inheritdoc />
     public Task<List<AgeRangeResponseDto>> GetAgeRanges(CancellationToken cancellationToken)
         => repository.GetAgeRanges(cancellationToken);
 }

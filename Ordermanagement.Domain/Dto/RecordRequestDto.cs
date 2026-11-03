@@ -49,6 +49,11 @@ public class RecordRequestDto
     public record CreateAgeRangeRequestDto(string Code, string? Label, int MinMonths, int MaxMonths, string? SizeLabel, int SortOrder);
 
     /// <summary>
+    /// Represents edition of Age Range Request Dto
+    /// </summary>
+    public record EditAgeRangeRequestDto(Guid Id, string Code, string? Label, int MinMonths, int MaxMonths, string? SizeLabel, int SortOrder);
+
+    /// <summary>
     /// Represents Creation of Product Request Dto (with its translations)
     /// </summary>
     public record CreateProductRequestDto(Guid CategoryId, Guid BrandId, string Status, decimal VatRate, bool IsOrganic, bool IsFeatured,

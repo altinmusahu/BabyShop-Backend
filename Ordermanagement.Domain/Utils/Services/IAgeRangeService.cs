@@ -14,4 +14,14 @@ public interface IAgeRangeService
     /// Gets all Age Ranges
     /// </summary>
     Task<List<AgeRangeResponseDto>> GetAgeRanges(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Edits age range
+    /// </summary>
+    Task EditAgeRange(EditAgeRangeRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes age range
+    /// </summary>
+    Task DeleteAgeRange(Guid id, CancellationToken cancellationToken);
 }
