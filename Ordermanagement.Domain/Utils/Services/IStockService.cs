@@ -1,3 +1,4 @@
+using BabyShop.Domain.Pagination;
 using static BabyShop.Domain.Dto.RecordRequestDto;
 using static BabyShop.Domain.Dto.RecordResponseDto;
 
@@ -19,4 +20,18 @@ public interface IStockService
     /// Gets the Stock Movements of a Variant
     /// </summary>
     Task<List<StockMovementResponseDto>> GetMovements(Guid productVariantId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Gets one page of all Variants with their stock for the admin stock list
+    /// </summary>
+    /// <param name="language">Language of the product name</param>
+    /// <param name="view">"tous" (all), "bas" (available &lt;= reorder level) or "epuises" (available &lt;= 0)</param>
+    /// <param name="search">Case-insensitive search on the barcode or the product name, optional</param>
+    /// <param name="sort">"product|available|reorder" + "-asc|-desc", optional</param>
+    /// <param name="page">Page, starting at 1</param>
+    /// <param name="pageSize">Page size, 1 to 100</param>
+    /// <param name="cancellationToken">Cancellation Token</param>
+    /// <returns><seealso cref="PagedResponse{T}"/> of <seealso cref="StockListItemResponseDto"/></returns>
+    Task<PagedResponse<StockListItemResponseDto>> GetStockList(string language, string view, string? search, string? sort, int page, int pageSize,
+        CancellationToken cancellationToken);
 }

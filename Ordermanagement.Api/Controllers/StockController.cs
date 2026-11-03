@@ -32,5 +32,16 @@ public static class StockController
 
             return Results.Ok(result);
         });
+
+        var listGroup = app.MapGroup("/api/stock").WithTags("Stock").RequireAuthorization(Policies.Staff);
+
+        // Every variant with its stock for the admin stock screen, filtered, searched, sorted and paged in the database
+        listGroup.MapGet("/", async (string language, IStockService service, CancellationToken cancellationToken, string view = "tous",
+            string? q = null, string? sort = null, int page = 1, int pageSize = 25) =>
+        {
+            var result = await service.GetStockList(language, view, q, sort, page, pageSize, cancellationToken);
+
+            return Results.Ok(result);
+        });
     }
 }

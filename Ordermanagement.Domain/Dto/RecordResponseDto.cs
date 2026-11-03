@@ -69,6 +69,13 @@ public class RecordResponseDto
     public record StockResponseDto(Guid ProductVariantId, int QuantityOnHand, int QuantityReserved, int Available, int ReorderLevel);
 
     /// <summary>
+    /// Represents one Variant in the stock list. ProductName is null when the product has no translation in the language.
+    /// Available = on hand - reserved
+    /// </summary>
+    public record StockListItemResponseDto(Guid VariantId, Guid ProductId, string? ProductName, string Barcode, string? Size, string? Color,
+        int QuantityOnHand, int QuantityReserved, int Available, int ReorderLevel);
+
+    /// <summary>
     /// Represents Stock Movement Response
     /// </summary>
     public record StockMovementResponseDto(Guid Id, Guid ProductVariantId, StockMovementType Type, int QuantityChange, Guid? OrderId,

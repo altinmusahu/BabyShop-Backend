@@ -1,5 +1,7 @@
 using BabyShop.Domain.Entities;
 using BabyShop.Domain.Enums;
+using BabyShop.Domain.Pagination;
+using BabyShop.Domain.Utils;
 using BabyShop.Domain.Utils.Repositories;
 using Microsoft.EntityFrameworkCore;
 using static BabyShop.Domain.Dto.RecordResponseDto;
@@ -52,5 +54,93 @@ public class StockRepository(BabyShopDbContext context) : IStockRepository
             .ToListAsync(cancellationToken);
 
     ///<inheritdoc />
+    public async Task<PagedResponse<StockListItemResponseDto>> GetStockList(string language, string view, string? search, string? sort, int page,
+        int pageSize, CancellationToken cancellationToken)
+    {
+        // Starts from the variants so a variant without a stock row is still listed (the sums are 0, the reorder level falls back to 0)
+        var query = context.ProductVariants
+            .AsNoTracking()
+            .Select(v => new StockListRow
+            {
+                VariantId = v.Id,
+                ProductId = v.ProductId,
+                ProductName = v.Product.ProductTranslations.Where(t => t.Language == language).Select(t => t.Name).FirstOrDefault(),
+                Barcode = v.Barcode,
+                Size = v.Size,
+                Color = v.Color,
+                QuantityOnHand = v.StockItems.Sum(s => s.QuantityOnHand),
+                QuantityReserved = v.StockItems.Sum(s => s.QuantityReserved),
+                ReorderLevel = v.StockItems.Max(s => (int?)s.ReorderLevel) ?? 0
+            });
+
+        query = view switch
+        {
+            StockListViews.Low => query.Where(r => r.QuantityOnHand - r.QuantityReserved <= r.ReorderLevel),
+            StockListViews.SoldOut => query.Where(r => r.QuantityOnHand - r.QuantityReserved <= 0),
+            _ => query
+        };
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{EscapeLikePattern(search.Trim())}%";
+
+            // A missing name is NULL in SQL and never matches, so no null check is needed
+            query = query.Where(r => EF.Functions.ILike(r.Barcode, pattern, LikeEscapeCharacter)
+                || EF.Functions.ILike(r.ProductName!, pattern, LikeEscapeCharacter));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await Sort(query, sort)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(r => new StockListItemResponseDto(r.VariantId, r.ProductId, r.ProductName, r.Barcode, r.Size, r.Color, r.QuantityOnHand,
+                r.QuantityReserved, r.QuantityOnHand - r.QuantityReserved, r.ReorderLevel))
+            .ToListAsync(cancellationToken);
+
+        return new PagedResponse<StockListItemResponseDto>(items, page, pageSize, totalCount);
+    }
+
+    ///<inheritdoc />
     public Task SaveChanges(CancellationToken cancellationToken) => context.SaveChangesAsync(cancellationToken);
+
+    private const string LikeEscapeCharacter = "\\";
+
+    /// <summary>
+    /// Makes % and _ in the search term match literally instead of as wildcards
+    /// </summary>
+    private static string EscapeLikePattern(string term)
+        => term.Replace(LikeEscapeCharacter, LikeEscapeCharacter + LikeEscapeCharacter)
+            .Replace("%", LikeEscapeCharacter + "%")
+            .Replace("_", LikeEscapeCharacter + "_");
+
+    /// <summary>
+    /// Sorts the stock list; the variant id is always the last key so paging is stable
+    /// </summary>
+    private static IQueryable<StockListRow> Sort(IQueryable<StockListRow> query, string? sort)
+        => (sort switch
+        {
+            "product-asc" => query.OrderBy(r => r.ProductName),
+            "product-desc" => query.OrderByDescending(r => r.ProductName),
+            "available-desc" => query.OrderByDescending(r => r.QuantityOnHand - r.QuantityReserved).ThenBy(r => r.ProductName),
+            "reorder-asc" => query.OrderBy(r => r.ReorderLevel),
+            "reorder-desc" => query.OrderByDescending(r => r.ReorderLevel),
+            _ => query.OrderBy(r => r.QuantityOnHand - r.QuantityReserved).ThenBy(r => r.ProductName)
+        }).ThenBy(r => r.VariantId);
+
+    /// <summary>
+    /// One stock list row before paging; a class with settable properties so EF can filter and sort on it in SQL
+    /// </summary>
+    private sealed class StockListRow
+    {
+        public Guid VariantId { get; init; }
+        public Guid ProductId { get; init; }
+        public string? ProductName { get; init; }
+        public string Barcode { get; init; } = null!;
+        public string? Size { get; init; }
+        public string? Color { get; init; }
+        public int QuantityOnHand { get; init; }
+        public int QuantityReserved { get; init; }
+        public int ReorderLevel { get; init; }
+    }
 }

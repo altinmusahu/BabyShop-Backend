@@ -1,3 +1,5 @@
+using BabyShop.Domain.Pagination;
+using BabyShop.Domain.Utils;
 using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Utils.Repositories;
 using BabyShop.Domain.Utils.Services;
@@ -8,6 +10,8 @@ namespace BabyShop.Application.Services;
 
 public class StockService(IStockRepository repository) : IStockService
 {
+    private const int MaxPageSize = 100;
+
     ///<inheritdoc />
     public async Task<StockResponseDto> GetStock(Guid productVariantId, CancellationToken cancellationToken)
     {
@@ -42,5 +46,21 @@ public class StockService(IStockRepository repository) : IStockService
             throw new NotFoundException("ProductVariant", productVariantId);
 
         return await repository.GetMovements(productVariantId, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public Task<PagedResponse<StockListItemResponseDto>> GetStockList(string language, string view, string? search, string? sort, int page,
+        int pageSize, CancellationToken cancellationToken)
+    {
+        if (!StockListViews.Values.Contains(view))
+            throw new BusinessRuleException($"View must be one of: {string.Join(", ", StockListViews.Values)}.");
+
+        if (page < 1)
+            throw new BusinessRuleException("Page must be 1 or higher.");
+
+        if (pageSize is < 1 or > MaxPageSize)
+            throw new BusinessRuleException($"PageSize must be between 1 and {MaxPageSize}.");
+
+        return repository.GetStockList(language, view, search, sort, page, pageSize, cancellationToken);
     }
 }
