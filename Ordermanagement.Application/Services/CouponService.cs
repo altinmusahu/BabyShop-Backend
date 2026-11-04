@@ -74,5 +74,17 @@ public class CouponService(ICouponRepository repository) : ICouponService
         return new CouponValidationResponseDto(true, null, Math.Min(discount, requestDto.OrderAmount));
     }
 
+    ///<inheritdoc />
+    public async Task EditCoupon(EditCouponRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        await repository.EditCoupon(requestDto, cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task DeleteCoupon(Guid id, CancellationToken cancellationToken)
+    {
+        await repository.DeleteCoupon(id, cancellationToken);
+    }
+
     private static CouponValidationResponseDto Invalid(string reason) => new(false, reason, 0);
 }

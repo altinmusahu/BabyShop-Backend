@@ -19,4 +19,14 @@ public interface ICouponService
     /// Checks if a Coupon can be used and calculates the discount
     /// </summary>
     Task<CouponValidationResponseDto> ValidateCoupon(ValidateCouponRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Edits coupon
+    /// </summary>
+    Task EditCoupon(EditCouponRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes coupon
+    /// </summary>
+    Task DeleteCoupon(Guid id, CancellationToken cancellationToken);
 }

@@ -1,3 +1,4 @@
+using BabyShop.Domain.Dto;
 using BabyShop.Domain.Entities;
 using BabyShop.Domain.Enums;
 using BabyShop.Domain.Utils.Repositories;
@@ -53,5 +54,32 @@ public class CouponRepository(BabyShopDbContext context) : ICouponRepository
 
         return context.Orders.AnyAsync(o => o.Status != OrderStatus.Pending && o.Status != OrderStatus.Cancelled
             && ((userId != null && o.UserId == userId) || (normalizedEmail != null && o.Email.ToLower() == normalizedEmail)), cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task EditCoupon(RecordRequestDto.EditCouponRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        await context.Coupons
+            .Where(data => data.Id == requestDto.Id)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(k => k.Code, requestDto.Code)
+                .SetProperty(k => k.Description, requestDto.Description)
+                .SetProperty(k => k.DiscountType, requestDto.DiscountType)
+                .SetProperty(k => k.Value, requestDto.Value)
+                .SetProperty(k => k.MinOrderAmount, requestDto.MinOrderAmount)
+                .SetProperty(k => k.MaxDiscountAmount, requestDto.MaxDiscountAmount)
+                .SetProperty(k => k.CategoryId, requestDto.CategoryId)
+                .SetProperty(k => k.MaxRedemptions, requestDto.MaxRedemptions)
+                .SetProperty(k => k.FirstOrderOnly, requestDto.FirstOrderOnly)
+                .SetProperty(k => k.StartsAt, requestDto.StartsAt)
+                .SetProperty(k => k.EndsAt, requestDto.EndsAt), cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public async Task DeleteCoupon(Guid id, CancellationToken cancellationToken)
+    {
+        await context.Coupons
+            .Where(data => data.Id == id)
+            .ExecuteDeleteAsync(cancellationToken);
     }
 }

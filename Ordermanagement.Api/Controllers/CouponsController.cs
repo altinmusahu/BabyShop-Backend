@@ -25,7 +25,21 @@ public static class CouponsController
             return Results.Created("/api/coupons", result);
         }).RequireAuthorization(Policies.Staff);
 
-        // Used in the cart by guests and members; a member is always checked as themselves
+        group.MapPut("/edit-coupon", async (EditCouponRequestDto requestDto, ICouponService service, CancellationToken cancellationToken) =>
+        {
+            await service.EditCoupon(requestDto, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff)
+          .Accepts<EditCouponRequestDto>("application/json");
+
+        group.MapDelete("/delete-coupon", async (Guid id, ICouponService service, CancellationToken cancellationToken) =>
+        {
+            await service.DeleteCoupon(id, cancellationToken);
+
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.Staff);
+
         group.MapPost("/validate", async (ValidateCouponRequestDto requestDto, ClaimsPrincipal user, ICouponService service,
             CancellationToken cancellationToken) =>
         {

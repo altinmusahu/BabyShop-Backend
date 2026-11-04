@@ -239,6 +239,13 @@ public class RecordRequestDto
         DateTimeOffset? StartsAt, DateTimeOffset? EndsAt);
 
     /// <summary>
+    /// Represents Edition of Coupon Request Dto
+    /// </summary>
+    public record EditCouponRequestDto(Guid Id, string Code, string? Description, DiscountType DiscountType, decimal Value, decimal? MinOrderAmount,
+        decimal? MaxDiscountAmount, Guid? CategoryId, int? MaxRedemptions, int? MaxRedemptionsPerCustomer, bool FirstOrderOnly,
+        DateTimeOffset? StartsAt, DateTimeOffset? EndsAt);
+
+    /// <summary>
     /// Represents checking a Coupon against an order amount
     /// </summary>
     public record ValidateCouponRequestDto(string Code, decimal OrderAmount, Guid? UserId, string? Email);

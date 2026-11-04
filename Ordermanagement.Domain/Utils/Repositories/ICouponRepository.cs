@@ -1,4 +1,5 @@
 using BabyShop.Domain.Entities;
+using static BabyShop.Domain.Dto.RecordRequestDto;
 using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Domain.Utils.Repositories;
@@ -39,4 +40,14 @@ public interface ICouponRepository
     /// Checks if a customer (by user id or email) already placed an Order
     /// </summary>
     Task<bool> HasPlacedOrders(Guid? userId, string? email, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Edits coupon
+    /// </summary>
+    Task EditCoupon(EditCouponRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes coupon
+    /// </summary>
+    Task DeleteCoupon(Guid id, CancellationToken cancellationToken);
 }
