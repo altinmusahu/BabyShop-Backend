@@ -1,4 +1,7 @@
+using System.Globalization;
 using BabyShop.Domain.Entities;
+using BabyShop.Domain.Enums;
+using BabyShop.Domain.Pagination;
 using BabyShop.Domain.Utils.Repositories;
 using Microsoft.EntityFrameworkCore;
 using static BabyShop.Domain.Dto.RecordResponseDto;
@@ -36,6 +39,42 @@ public class ReturnRepository(BabyShopDbContext context) : IReturnRepository
     public Task<List<ReturnRequestResponseDto>> GetReturnsForOrder(Guid orderId, CancellationToken cancellationToken)
         => Project(context.ReturnRequests.AsNoTracking().Where(r => r.OrderId == orderId).OrderByDescending(r => r.CreatedAt))
             .ToListAsync(cancellationToken);
+
+    ///<inheritdoc />
+    public async Task<PagedResponse<ReturnListItemResponseDto>> GetReturns(ReturnStatus? status, string? search, int page, int pageSize,
+        CancellationToken cancellationToken)
+    {
+        var query = context.ReturnRequests.AsNoTracking();
+
+        if (status is not null)
+            query = query.Where(r => r.Status == status);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            var pattern = LikePattern.Contains(term);
+
+            // A whole number can be a return number or an order number; anything else can only match the email
+            query = long.TryParse(term, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                ? query.Where(r => r.Number == number || r.Order.OrderNumber == number
+                    || EF.Functions.ILike(r.Order.Email, pattern, LikePattern.EscapeCharacter))
+                : query.Where(r => EF.Functions.ILike(r.Order.Email, pattern, LikePattern.EscapeCharacter));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenBy(r => r.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(r => new ReturnListItemResponseDto(r.Id, r.Number, r.OrderId, r.Order.OrderNumber,
+                r.Order.ShippingAddress.FirstName + " " + r.Order.ShippingAddress.LastName, r.Order.Email, r.Status, r.Resolution,
+                r.Items.Sum(i => i.Quantity), r.ApprovedAmount, r.CreatedAt))
+            .ToListAsync(cancellationToken);
+
+        return new PagedResponse<ReturnListItemResponseDto>(items, page, pageSize, totalCount);
+    }
 
     ///<inheritdoc />
     public Task SaveChanges(CancellationToken cancellationToken) => context.SaveChangesAsync(cancellationToken);

@@ -197,6 +197,15 @@ public class RecordResponseDto
         DateTimeOffset CreatedAt);
 
     /// <summary>
+    /// Represents one Return Request in the admin returns list
+    /// </summary>
+    /// <param name="CustomerName">First and last name of the order's shipping address</param>
+    /// <param name="Email">Email of the order</param>
+    /// <param name="ItemCount">Sum of the returned quantities</param>
+    public record ReturnListItemResponseDto(Guid Id, long Number, Guid OrderId, long OrderNumber, string? CustomerName, string Email,
+        ReturnStatus Status, ReturnResolution Resolution, int ItemCount, decimal? ApprovedAmount, DateTimeOffset CreatedAt);
+
+    /// <summary>
     /// Represents Return Request Response
     /// </summary>
     public record ReturnRequestResponseDto(Guid Id, long Number, Guid OrderId, ReturnStatus Status, ReturnResolution Resolution,

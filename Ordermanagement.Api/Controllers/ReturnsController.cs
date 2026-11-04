@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using BabyShop.CommonApi.Authorization;
+using BabyShop.Domain.Enums;
 using BabyShop.Domain.Utils.Services;
 using static BabyShop.Domain.Dto.RecordRequestDto;
 
@@ -21,6 +22,18 @@ public static class ReturnsController
             var result = await service.CreateReturn(requestDto, cancellationToken);
 
             return Results.Created($"/api/returns/{result.Id}", result);
+        });
+
+        // Staff only routes need their own group: AllowAnonymous on "group" would win over RequireAuthorization on the endpoint
+        var staffGroup = app.MapGroup("/api/returns").WithTags("Returns").RequireAuthorization(Policies.Staff);
+
+        // Admin returns list; mapped before "/{id:guid}" for clarity (the guid constraint already keeps them apart)
+        staffGroup.MapGet("/all_returns", async (IReturnService service, CancellationToken cancellationToken, ReturnStatus? status = null,
+            string? q = null, int page = 1, int pageSize = 20) =>
+        {
+            var result = await service.GetReturns(status, q, page, pageSize, cancellationToken);
+
+            return Results.Ok(result);
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, IReturnService service, IOrderService orderService,
