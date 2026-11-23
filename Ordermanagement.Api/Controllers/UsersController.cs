@@ -27,6 +27,7 @@ public static class UsersController
             var result = await service.GetUserById(user.GetRequiredUserId(), cancellationToken);
 
             return Results.Ok(result);
+
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, IUserService service, CancellationToken cancellationToken) =>
