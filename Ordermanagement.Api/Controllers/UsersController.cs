@@ -17,6 +17,7 @@ public static class UsersController
         group.MapGet("/", async (IUserService service, CancellationToken cancellationToken, string? q = null, UserRole? role = null,
             UserStatus? status = null, string? sort = null, int page = 1, int pageSize = 25) =>
         {
+
             var result = await service.GetUsers(q, role, status, sort, page, pageSize, cancellationToken);
 
             return Results.Ok(result);
