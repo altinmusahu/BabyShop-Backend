@@ -32,6 +32,11 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
         if(requestDto.SupplierId != null)
         {
             user.SetSupplierId(requestDto.SupplierId.Value);
+            user.SetRole(UserRole.Staff);
+        }
+        else
+        {
+            user.SetRole(UserRole.Customer);
         }
 
         await repository.CreateUser(user, cancellationToken);

@@ -128,7 +128,6 @@ public class User
         LastName = lastName;
         PhoneNumber = phoneNumber;
         PreferredLanguage = preferredLanguage;
-        Role = UserRole.Customer;
         Status = UserStatus.Active;
         MarketingConsent = marketingConsent;
         MarketingConsentAt = marketingConsent ? DateTimeOffset.UtcNow : null;
@@ -140,6 +139,7 @@ public class User
     public void RecordLogin() => LastLoginAt = DateTimeOffset.UtcNow;
 
     public void ChangeRole(UserRole role) => Role = role;
+    public void SetRole(UserRole role) => Role = role;
 
     public void SetSupplierId(Guid supplierId) => SupplierId = supplierId;
 }
