@@ -28,19 +28,34 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
 
         var user = User.Create(email, passwordHasher.Hash(requestDto.Password), requestDto.FirstName, requestDto.LastName, requestDto.PhoneNumber,
             requestDto.PreferredLanguage, requestDto.MarketingConsent);
+        user.SetRole(UserRole.Customer);
+
+        await repository.CreateUser(user, cancellationToken);
+
+        return new CreatedResponseDto(user.Id);
+    }
+
+    ///<inheritdoc />
+    public async Task<CreatedResponseDto> CreateUser(RegisterUserRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        var email = requestDto.Email.Trim();
+
+        if (await repository.EmailExists(email.ToUpperInvariant(), cancellationToken))
+        {
+            throw new BusinessRuleException("An account with this email already exists.");
+        }
+
+        var user = User.Create(email, passwordHasher.Hash(requestDto.Password), requestDto.FirstName, requestDto.LastName, requestDto.PhoneNumber,
+                requestDto.PreferredLanguage, requestDto.MarketingConsent);
 
         if(requestDto.SupplierId != null)
         {
             user.SetSupplierId(requestDto.SupplierId.Value);
-            user.SetRole(UserRole.Staff);
         }
-        else
-        {
-            user.SetRole(UserRole.Customer);
-        }
+
+        user.SetRole(UserRole.Staff);
 
         await repository.CreateUser(user, cancellationToken);
-
         return new CreatedResponseDto(user.Id);
     }
 

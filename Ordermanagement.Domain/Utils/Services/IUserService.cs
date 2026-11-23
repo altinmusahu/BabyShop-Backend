@@ -13,6 +13,11 @@ public interface IUserService
     Task<CreatedResponseDto> Register(RegisterUserRequestDto requestDto, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Registers a User with email and password
+    /// </summary>
+    Task<CreatedResponseDto> CreateUser(RegisterUserRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Checks email and password and returns an access token
     /// </summary>
     Task<LoginResponseDto> Login(LoginRequestDto requestDto, CancellationToken cancellationToken);

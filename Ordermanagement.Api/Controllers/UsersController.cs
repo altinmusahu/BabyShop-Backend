@@ -48,6 +48,13 @@ public static class UsersController
             return Results.NoContent();
         }).RequireAuthorization(Policies.Admin);
 
+        group.MapPost("/create-user", async (RegisterUserRequestDto requestDto, IUserService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.CreateUser(requestDto, cancellationToken);
+
+            return Results.Created($"/api/users/{result.Id}", result);
+        }).RequireAuthorization(Policies.Admin);
+
         group.MapPost("/{id:guid}/addresses", async (Guid id, CreateAddressRequestDto requestDto, ClaimsPrincipal user, IUserService service,
             CancellationToken cancellationToken) =>
         {
