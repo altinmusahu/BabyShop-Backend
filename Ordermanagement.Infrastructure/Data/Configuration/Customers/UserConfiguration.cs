@@ -33,6 +33,11 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.HasIndex(k => k.NormalizedEmail).IsUnique();
 
+        builder.HasOne(k => k.Supplier)
+                    .WithMany(v => v.Users)
+                        .HasForeignKey(k => k.SupplierId)
+                            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasKey(k => k.Id);
     }
 }

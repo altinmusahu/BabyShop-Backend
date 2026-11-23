@@ -29,6 +29,11 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
         var user = User.Create(email, passwordHasher.Hash(requestDto.Password), requestDto.FirstName, requestDto.LastName, requestDto.PhoneNumber,
             requestDto.PreferredLanguage, requestDto.MarketingConsent);
 
+        if(requestDto.SupplierId != null)
+        {
+            user.SetSupplierId(requestDto.SupplierId.Value);
+        }
+
         await repository.CreateUser(user, cancellationToken);
 
         return new CreatedResponseDto(user.Id);

@@ -99,6 +99,12 @@ public class User
     /// </summary>
     public DateTimeOffset? DeletedAt { get; private set; }
 
+    /// <summary>
+    /// Supplier Id
+    /// </summary>
+    public Guid? SupplierId { get; private set; }
+    public Supplier Supplier {  get; private set; }
+
     public ICollection<Address> Addresses { get; private set; } = new List<Address>();
 
     public ICollection<UserDocument> Documents { get; private set; } = new List<UserDocument>();
@@ -134,4 +140,6 @@ public class User
     public void RecordLogin() => LastLoginAt = DateTimeOffset.UtcNow;
 
     public void ChangeRole(UserRole role) => Role = role;
+
+    public void SetSupplierId(Guid supplierId) => SupplierId = supplierId;
 }

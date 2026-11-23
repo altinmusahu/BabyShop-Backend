@@ -104,7 +104,7 @@ public class RecordRequestDto
     /// Represents Registration of a User
     /// </summary>
     public record RegisterUserRequestDto(string Email, string Password, string FirstName, string LastName, string? PhoneNumber,
-        string PreferredLanguage, bool MarketingConsent);
+        string PreferredLanguage, bool MarketingConsent, Guid? SupplierId);
 
     /// <summary>
     /// Represents a Login with email and password

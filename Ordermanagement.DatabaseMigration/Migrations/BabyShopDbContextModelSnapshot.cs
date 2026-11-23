@@ -1817,6 +1817,9 @@ namespace BabyShop.DatabaseMigration.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
+                    b.Property<Guid?>("SupplierId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1824,6 +1827,8 @@ namespace BabyShop.DatabaseMigration.Migrations
 
                     b.HasIndex("NormalizedEmail")
                         .IsUnique();
+
+                    b.HasIndex("SupplierId");
 
                     b.ToTable("Users", (string)null);
                 });
@@ -2839,6 +2844,16 @@ namespace BabyShop.DatabaseMigration.Migrations
                     b.Navigation("Supplier");
                 });
 
+            modelBuilder.Entity("BabyShop.Domain.Entities.User", b =>
+                {
+                    b.HasOne("BabyShop.Domain.Entities.Supplier", "Supplier")
+                        .WithMany("Users")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Supplier");
+                });
+
             modelBuilder.Entity("BabyShop.Domain.Entities.UserDocument", b =>
                 {
                     b.HasOne("BabyShop.Domain.Entities.User", "User")
@@ -2997,6 +3012,8 @@ namespace BabyShop.DatabaseMigration.Migrations
                     b.Navigation("PurchaseOrders");
 
                     b.Navigation("SupplierProducts");
+
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("BabyShop.Domain.Entities.User", b =>

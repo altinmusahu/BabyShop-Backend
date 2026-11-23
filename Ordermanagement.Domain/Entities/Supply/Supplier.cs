@@ -106,6 +106,8 @@ public class Supplier
 
     public ICollection<PurchaseOrder> PurchaseOrders { get; private set; } = new List<PurchaseOrder>();
 
+    public ICollection<User> Users {  get; private set; } = new List<User>();
+
     private Supplier() { }
 
     private Supplier(string name, string? contactName, string? email, string? phoneNumber, string? website, string? vatNumber, string? street,
