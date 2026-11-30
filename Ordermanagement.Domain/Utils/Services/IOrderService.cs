@@ -39,4 +39,11 @@ public interface IOrderService
     /// <param name="cancellationToken">cancellation token</param>
     /// <returns></returns>
     Task<decimal?> GetGrandTotalByDay(DateTime day, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Get number of orders
+    /// </summary>
+    /// <param name="cancellationToken">cancellation token</param>
+    /// <returns><seealso cref="int"/></returns>
+    Task<int> GetNumberOfOrders(CancellationToken cancellationToken);
 }

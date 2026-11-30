@@ -56,6 +56,13 @@ public interface IOrderRepository
     Task<decimal> GetGrandTotalByDay(DateTime day, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Get number of orders
+    /// </summary>
+    /// <param name="cancellationToken">cancellation token</param>
+    /// <returns><seealso cref="int"/></returns>
+    Task<int> GetNumberOfOrders(CancellationToken cancellationToken);
+
+    /// <summary>
     /// Saves pending changes
     /// </summary>
     Task SaveChanges(CancellationToken cancellationToken);

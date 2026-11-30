@@ -137,6 +137,12 @@ public class OrderService(IOrderRepository repository, IStockRepository stockRep
         }
     }
 
+    ///<inheritdoc />
+    public async Task<int> GetNumberOfOrders(CancellationToken cancellationToken)
+    {
+        return await repository.GetNumberOfOrders(cancellationToken);
+    }
+
     private static string ProductName(Product product, string language)
         => product.ProductTranslations.FirstOrDefault(t => t.Language == language)?.Name
             ?? product.ProductTranslations.FirstOrDefault()?.Name

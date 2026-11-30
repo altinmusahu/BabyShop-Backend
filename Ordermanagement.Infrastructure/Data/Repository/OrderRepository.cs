@@ -136,5 +136,14 @@ public class OrderRepository(BabyShopDbContext context) : IOrderRepository
             .ToListAsync(cancellationToken);
 
     ///<inheritdoc />
+    public async Task<int> GetNumberOfOrders(CancellationToken cancellationToken)
+    {
+        return await context.Orders
+            .AsNoTracking()
+            .Where(data => data.Status == OrderStatus.Placed)
+            .CountAsync(cancellationToken);
+    }
+
+    ///<inheritdoc />
     public Task SaveChanges(CancellationToken cancellationToken) => context.SaveChangesAsync(cancellationToken);
 }
