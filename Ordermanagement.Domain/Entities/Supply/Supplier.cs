@@ -108,6 +108,8 @@ public class Supplier
 
     public ICollection<User> Users {  get; private set; } = new List<User>();
 
+    public ICollection<Product> Products { get; private set; } = new List<Product>();
+
     private Supplier() { }
 
     private Supplier(string name, string? contactName, string? email, string? phoneNumber, string? website, string? vatNumber, string? street,

@@ -32,6 +32,12 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
 
+        builder.HasOne(q => q.Supplier)
+            .WithMany(q => q.Products)
+            .HasForeignKey(q => q.SupplierId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired(false);
+
         builder.HasKey(k => k.Id);
     }
 }

@@ -45,7 +45,7 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
             throw new BusinessRuleException("An account with this email already exists.");
         }
 
-        var user = User.Create(email, passwordHasher.Hash(requestDto.Password), requestDto.FirstName, requestDto.LastName, requestDto.PhoneNumber,
+        var user = User.Create(email, null, requestDto.FirstName, requestDto.LastName, requestDto.PhoneNumber,
                 requestDto.PreferredLanguage, requestDto.MarketingConsent);
 
         if(requestDto.SupplierId != null)
@@ -69,7 +69,6 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
 
         var user = await repository.GetUserByPredicate(filter, cancellationToken);
 
-        // Same message for unknown email and wrong password, so emails cannot be guessed
         if (user?.PasswordHash is null || !passwordHasher.Verify(requestDto.Password, user.PasswordHash))
             throw new UnauthorizedException("Wrong email or password.");
 
@@ -87,19 +86,45 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
     {
         var filter = PredicateBuilder.New<User>();
 
-        filter = filter.And(u => u.NormalizedEmail == requestDto.Email.Trim().ToUpperInvariant());
-        filter = filter.And(u => !u.IsDeleted);
-        filter = filter.And(u => u.Role.ToString() == "Admin");
+        filter = filter.And(u => u.Email == requestDto.Email);
+        filter = filter.And(u => u.IsDeleted == false);
+        //filter = filter.And(u => u.Role.ToString() == "Admin" || u.Role.ToString() == "Staff");
 
         var user = await repository.GetUserByPredicate(filter, cancellationToken);
 
-        if (user?.PasswordHash is null || !passwordHasher.Verify(requestDto.Password, user.PasswordHash))
-            throw new UnauthorizedException("Wrong email or password.");
+        if (user?.PasswordHash is null && user?.LastLoginAt is null)
+        {
+            return new LoginResponseDto("no-token", DateTimeOffset.UtcNow, user.Id, user.Role);
 
-        if (user.Status != UserStatus.Active)
-            throw new ForbiddenException("This account is suspended.");
+        } else
+        {
+            if (user?.PasswordHash is null || !passwordHasher.Verify(requestDto.Password, user.PasswordHash))
+                throw new UnauthorizedException("Wrong email or password.");
 
+            if (user.Status != UserStatus.Active)
+                throw new ForbiddenException("This account is suspended.");
+
+            user.RecordLogin();
+            await repository.SaveChanges(cancellationToken);
+
+            return tokenService.CreateToken(user);
+        }
+    }
+
+    ///<inheritdoc />
+    public async Task<LoginResponseDto> SignupAsStaff(SignupAsStaffRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        var filter = PredicateBuilder.New<User>();
+
+        filter = filter.And(u => u.Id == requestDto.UserId);
+        filter = filter.And(u => !u.IsDeleted);
+        filter = filter.And(u => u.Role.ToString() == "Admin" || u.Role.ToString() == "Staff");
+
+        var user = await repository.GetUserByPredicate(filter, cancellationToken);
+
+        user.SetPasswordHash(passwordHasher.Hash(requestDto.Password));
         user.RecordLogin();
+
         await repository.SaveChanges(cancellationToken);
 
         return tokenService.CreateToken(user);

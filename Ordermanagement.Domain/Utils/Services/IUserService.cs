@@ -31,6 +31,14 @@ public interface IUserService
     Task<LoginResponseDto> LoginByAdminPanel(LoginRequestDto requestDto, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Signup as staff
+    /// </summary>
+    /// <param name="requestDto"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<LoginResponseDto> SignupAsStaff(SignupAsStaffRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Gets a User by id
     /// </summary>
     Task<UserResponseDto> GetUserById(Guid userId, CancellationToken cancellationToken);

@@ -107,6 +107,13 @@ public class RecordRequestDto
         string PreferredLanguage, bool MarketingConsent, Guid? SupplierId);
 
     /// <summary>
+    /// Represents signup as staff request dto
+    /// </summary>
+    /// <param name="UserId">User Id</param>
+    /// <param name="Password">Password</param>
+    public record SignupAsStaffRequestDto(Guid UserId, string Password);
+
+    /// <summary>
     /// Represents a Login with email and password
     /// </summary>
     public record LoginRequestDto(string Email, string Password);

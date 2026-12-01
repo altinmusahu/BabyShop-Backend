@@ -917,6 +917,9 @@ namespace BabyShop.DatabaseMigration.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<Guid?>("SupplierId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -929,6 +932,8 @@ namespace BabyShop.DatabaseMigration.Migrations
                     b.HasIndex("BrandId");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("SupplierId");
 
                     b.ToTable("Products", (string)null);
                 });
@@ -2577,9 +2582,16 @@ namespace BabyShop.DatabaseMigration.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("BabyShop.Domain.Entities.Supplier", "Supplier")
+                        .WithMany("Products")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Brand");
 
                     b.Navigation("Category");
+
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("BabyShop.Domain.Entities.ProductImages", b =>
@@ -3009,6 +3021,8 @@ namespace BabyShop.DatabaseMigration.Migrations
 
             modelBuilder.Entity("BabyShop.Domain.Entities.Supplier", b =>
                 {
+                    b.Navigation("Products");
+
                     b.Navigation("PurchaseOrders");
 
                     b.Navigation("SupplierProducts");

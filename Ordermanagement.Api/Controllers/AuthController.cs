@@ -30,8 +30,7 @@ public static class AuthController
             });
         });
 
-        group.MapPost("/login_admin", 
-            async (LoginRequestDto requestDto, IUserService service, IAuthTokenService authTokenService, HttpResponse response, CancellationToken cancellationToken) =>
+        group.MapPost("/login_admin",  async (LoginRequestDto requestDto, IUserService service, IAuthTokenService authTokenService, HttpResponse response, CancellationToken cancellationToken) =>
         {
             var result = await service.LoginByAdminPanel(requestDto, cancellationToken);
 
@@ -42,6 +41,15 @@ public static class AuthController
                 result.UserId,
                 result.Role
             });
+        });
+
+        group.MapPost("/signup_and_login", async (SignupAsStaffRequestDto requestDto, IUserService service, IAuthTokenService authTokenService, HttpResponse response, CancellationToken cancellationToken) =>
+        {
+            var result = await service.SignupAsStaff(requestDto, cancellationToken);
+
+            authTokenService.SetAccessToken(response, result);
+
+            return Results.Ok(result);
         });
     }
 }

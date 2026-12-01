@@ -22,6 +22,12 @@ public class Product
     public Brand Brand { get; private set; }
 
     /// <summary>
+    /// Supplier Id
+    /// </summary>
+    public Guid? SupplierId { get; private set; }
+    public Supplier? Supplier { get; private set; }
+
+    /// <summary>
     /// Status
     /// </summary>
     public string Status { get; private set; }
@@ -89,6 +95,8 @@ public class Product
         PublishedAt = publishedAt;
         Touch();
     }
+
+    public void SetSupplierId(Guid supplierId) => SupplierId = supplierId;
 
     /// <summary>
     /// Marks the product as changed, e.g. when one of its translations changed

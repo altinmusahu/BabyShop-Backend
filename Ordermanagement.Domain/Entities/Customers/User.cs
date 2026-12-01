@@ -137,9 +137,8 @@ public class User
         => new User(email, passwordHash, firstName, lastName, phoneNumber, preferredLanguage, marketingConsent);
 
     public void RecordLogin() => LastLoginAt = DateTimeOffset.UtcNow;
-
     public void ChangeRole(UserRole role) => Role = role;
     public void SetRole(UserRole role) => Role = role;
-
     public void SetSupplierId(Guid supplierId) => SupplierId = supplierId;
+    public void SetPasswordHash(string passwordHash) => PasswordHash = passwordHash;
 }
