@@ -104,7 +104,7 @@ public class RecordResponseDto
     /// <summary>
     /// Represents a successful Login. Send AccessToken as "Authorization: Bearer {token}"
     /// </summary>
-    public record LoginResponseDto(string AccessToken, DateTimeOffset ExpiresAt, Guid UserId, UserRole Role);
+    public record LoginResponseDto(string AccessToken, DateTimeOffset ExpiresAt, Guid UserId, UserRole Role, Guid? SupplierId);
 
     /// <summary>
     /// Represents Address Response

@@ -32,6 +32,6 @@ public class JwtTokenService(IOptions<JwtSettings> options) : ITokenService
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.Key)), SecurityAlgorithms.HmacSha256)
         };
 
-        return new LoginResponseDto(new JsonWebTokenHandler().CreateToken(descriptor), expiresAt, user.Id, user.Role);
+        return new LoginResponseDto(new JsonWebTokenHandler().CreateToken(descriptor), expiresAt, user.Id, user.Role, user.SupplierId);
     }
 }

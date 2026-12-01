@@ -94,7 +94,7 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
 
         if (user?.PasswordHash is null && user?.LastLoginAt is null)
         {
-            return new LoginResponseDto("no-token", DateTimeOffset.UtcNow, user.Id, user.Role);
+            return new LoginResponseDto("no-token", DateTimeOffset.UtcNow, user.Id, user.Role, user.SupplierId);
 
         } else
         {
