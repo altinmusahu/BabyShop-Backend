@@ -101,7 +101,6 @@ public class UserRepository(BabyShopDbContext context, ILogger<User> logger) : I
     public Task<User> GetUserByPredicate(ExpressionStarter<User> predicate, CancellationToken cancellationToken)
     {
         return context.Users
-            .AsNoTracking()
             .Where(predicate)
             .FirstOrDefaultAsync();
     }

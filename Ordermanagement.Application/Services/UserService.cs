@@ -118,7 +118,6 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
 
         filter = filter.And(u => u.Id == requestDto.UserId);
         filter = filter.And(u => !u.IsDeleted);
-        filter = filter.And(u => u.Role.ToString() == "Admin" || u.Role.ToString() == "Staff");
 
         var user = await repository.GetUserByPredicate(filter, cancellationToken);
 
