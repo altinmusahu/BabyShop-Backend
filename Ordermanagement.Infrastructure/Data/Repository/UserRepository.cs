@@ -42,17 +42,20 @@ public class UserRepository(BabyShopDbContext context, ILogger<User> logger) : I
             .AsNoTracking()
             .Where(u => u.Id == userId && !u.IsDeleted)
             .Select(u => new UserResponseDto(u.Id, u.Email, u.EmailConfirmed, u.FirstName, u.LastName, u.PhoneNumber, u.PreferredLanguage, u.Role,
-                u.Status, u.MarketingConsent, u.CreatedAt))
+                u.Status, u.MarketingConsent, u.CreatedAt, u.SupplierId))
             .FirstOrDefaultAsync(cancellationToken);
 
     ///<inheritdoc />
     public async Task<PagedResponse<UserListItemResponseDto>> GetUsers(string? search, UserRole? role, UserStatus? status, string? sort, int page,
-        int pageSize, CancellationToken cancellationToken)
+        int pageSize, Guid? supplierId, CancellationToken cancellationToken)
     {
         var query = context.Users.AsNoTracking().Where(u => !u.IsDeleted);
 
         if (role is not null)
             query = query.Where(u => u.Role == role);
+
+        if (supplierId is not null)
+            query = query.Where(u => u.SupplierId == supplierId);
 
         if (status is not null)
             query = query.Where(u => u.Status == status);
@@ -75,7 +78,7 @@ public class UserRepository(BabyShopDbContext context, ILogger<User> logger) : I
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(u => new UserListItemResponseDto(u.Id, u.Email, u.EmailConfirmed, u.FirstName, u.LastName, u.PhoneNumber, u.PreferredLanguage,
-                u.Role, u.Status, u.MarketingConsent, u.CreatedAt, u.LastLoginAt, context.Orders.Count(o => o.UserId == u.Id)))
+                u.Role, u.Status, u.MarketingConsent, u.CreatedAt, u.LastLoginAt, context.Orders.Count(o => o.UserId == u.Id), u.SupplierId, u.Supplier.Name))
             .ToListAsync(cancellationToken);
 
         return new PagedResponse<UserListItemResponseDto>(items, page, pageSize, totalCount);

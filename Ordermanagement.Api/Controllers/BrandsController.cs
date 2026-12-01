@@ -37,7 +37,7 @@ public static class BrandsController
                 logo is null ? null : new FileUploadRequestDto(logoContent!, logo.FileName, logo.Length), cancellationToken);
 
             return Results.Created($"/api/brands/{result.Id}", WithAbsoluteLogoUrl(result, request));
-        }).RequireAuthorization(Policies.Staff)
+        }).RequireAuthorization(Policies.ShopTeam)
           .DisableAntiforgery();
 
         // multipart/form-data: Name, Slug, IsActive, RemoveLogo and an optional new Logo image
@@ -50,7 +50,7 @@ public static class BrandsController
                 logo is null ? null : new FileUploadRequestDto(logoContent!, logo.FileName, logo.Length), cancellationToken);
 
             return Results.Ok(WithAbsoluteLogoUrl(result, request));
-        }).RequireAuthorization(Policies.Staff)
+        }).RequireAuthorization(Policies.ShopTeam)
           .DisableAntiforgery();
 
         group.MapDelete("/{id:guid}", async (Guid id, IBrandService service, CancellationToken cancellationToken) =>
@@ -58,7 +58,7 @@ public static class BrandsController
             await service.DeleteBrand(id, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
     }
 
     private static BrandResponseDto WithAbsoluteLogoUrl(BrandResponseDto brand, HttpRequest request)

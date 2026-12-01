@@ -41,7 +41,7 @@ public interface IReturnRepository
     /// <param name="pageSize">Page size</param>
     /// <param name="cancellationToken">Cancellation Token</param>
     Task<PagedResponse<ReturnListItemResponseDto>> GetReturns(ReturnStatus? status, string? search, int page, int pageSize,
-        CancellationToken cancellationToken);
+        Guid? supplierId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Saves pending changes

@@ -16,21 +16,21 @@ public static class CouponsController
             var result = await service.GetCoupons(cancellationToken);
 
             return Results.Ok(result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapPost("/", async (CreateCouponRequestDto requestDto, ICouponService service, CancellationToken cancellationToken) =>
         {
             var result = await service.CreateCoupon(requestDto, cancellationToken);
 
             return Results.Created("/api/coupons", result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapPut("/edit-coupon", async (EditCouponRequestDto requestDto, ICouponService service, CancellationToken cancellationToken) =>
         {
             await service.EditCoupon(requestDto, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff)
+        }).RequireAuthorization(Policies.ShopTeam)
           .Accepts<EditCouponRequestDto>("application/json");
 
         group.MapDelete("/delete-coupon", async (Guid id, ICouponService service, CancellationToken cancellationToken) =>
@@ -38,7 +38,7 @@ public static class CouponsController
             await service.DeleteCoupon(id, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapPost("/validate", async (ValidateCouponRequestDto requestDto, ClaimsPrincipal user, ICouponService service,
             CancellationToken cancellationToken) =>

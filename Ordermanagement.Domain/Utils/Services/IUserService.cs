@@ -55,7 +55,7 @@ public interface IUserService
     /// <param name="cancellationToken">Cancellation Token</param>
     /// <returns><seealso cref="PagedResponse{T}"/> of <seealso cref="UserListItemResponseDto"/></returns>
     Task<PagedResponse<UserListItemResponseDto>> GetUsers(string? search, UserRole? role, UserStatus? status, string? sort, int page, int pageSize,
-        CancellationToken cancellationToken);
+        Guid? supplierId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Changes the Role of a User (takes effect at their next login)

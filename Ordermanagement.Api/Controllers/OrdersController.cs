@@ -28,38 +28,43 @@ public static class OrdersController
         {
             var result = await service.GetOrderById(id, cancellationToken);
 
-            user.EnsureCanAccess(result.UserId);
+            await user.EnsureCanAccessOrder(id, result.UserId, service, cancellationToken);
 
             return Results.Ok(result);
         }).AllowAnonymous();
 
-        group.MapGet("/get-number-order", async (IOrderService service, CancellationToken cancellationToken) =>
+        group.MapGet("/get-number-order", async (Guid? supplierId, ClaimsPrincipal user, IOrderService service, CancellationToken cancellationToken) =>
         {
-            var result = await service.GetNumberOfOrders(cancellationToken);
+            var result = await service.GetNumberOfOrders(user.ResolveSupplierScope(supplierId), cancellationToken);
 
             return Results.Ok(result);
 
-        }).AllowAnonymous();
+        }).RequireAuthorization(Policies.Staff);
 
-        group.MapGet("/all_orders", async (Guid? userId, OrderStatus? status, DateTime? startTime, DateTime? endTime, IOrderService service, CancellationToken cancellationToken,
-            int page = 1, int pageSize = 20) =>
+        group.MapGet("/all_orders", async (Guid? userId, OrderStatus? status, DateTime? startTime, DateTime? endTime, ClaimsPrincipal user,
+            IOrderService service, CancellationToken cancellationToken, int page = 1, int pageSize = 20, Guid? supplierId = null) =>
         {
-            var result = await service.GetOrders(userId, status, startTime, endTime, page, pageSize, cancellationToken);
+            var result = await service.GetOrders(userId, status, startTime, endTime, page, pageSize, user.ResolveSupplierScope(supplierId),
+                cancellationToken);
 
             return Results.Ok(result);
-        });
+        }).RequireAuthorization(Policies.Staff);
 
         group.MapGet("/get-total-by-day", 
-            async (DateTime day ,IOrderService service, CancellationToken cancellationToken) =>
+            async (DateTime day, Guid? supplierId, ClaimsPrincipal user, IOrderService service, CancellationToken cancellationToken) =>
         {
-            var result = await service.GetGrandTotalByDay(day, cancellationToken);
+            var result = await service.GetGrandTotalByDay(day, user.ResolveSupplierScope(supplierId), cancellationToken);
 
             return Results.Ok(result);
-        });
+        }).RequireAuthorization(Policies.Staff);
 
         group.MapPut("/{id:guid}/status", async (Guid id, ChangeOrderStatusRequestDto requestDto, ClaimsPrincipal user, IOrderService service,
             CancellationToken cancellationToken) =>
         {
+            // A supplier's account moves only the orders holding its products
+            if (user.GetSupplierId() is not null)
+                await user.EnsureCanAccessOrder(id, null, service, cancellationToken);
+
             await service.ChangeStatus(id, requestDto with { ChangedByUserId = user.GetRequiredUserId() }, cancellationToken);
 
             return Results.NoContent();
@@ -68,7 +73,7 @@ public static class OrdersController
         group.MapGet("/{id:guid}/history", async (Guid id, ClaimsPrincipal user, IOrderService service, CancellationToken cancellationToken) =>
         {
             var order = await service.GetOrderById(id, cancellationToken);
-            user.EnsureCanAccess(order.UserId);
+            await user.EnsureCanAccessOrder(id, order.UserId, service, cancellationToken);
 
             var result = await service.GetStatusHistory(id, cancellationToken);
 

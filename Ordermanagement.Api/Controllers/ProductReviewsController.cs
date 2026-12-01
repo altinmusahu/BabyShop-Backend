@@ -28,7 +28,7 @@ public static class ProductReviewsController
             return Results.Created($"/api/products/{productId}/reviews", result);
         });
 
-        var moderation = app.MapGroup("/api/reviews").WithTags("Product Reviews").RequireAuthorization(Policies.Staff);
+        var moderation = app.MapGroup("/api/reviews").WithTags("Product Reviews").RequireAuthorization(Policies.ShopTeam);
 
         moderation.MapGet("/", async (ReviewStatus? status, IProductReviewService service, CancellationToken cancellationToken) =>
         {

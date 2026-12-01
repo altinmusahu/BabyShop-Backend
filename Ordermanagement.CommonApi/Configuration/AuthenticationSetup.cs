@@ -2,6 +2,7 @@ using System.Text;
 using BabyShop.CommonApi.Authorization;
 using BabyShop.Domain.Enums;
 using BabyShop.Domain.Settings;
+using BabyShop.Domain.Utils;
 using BabyShop.Domain.Utils.Services;
 using BabyShop.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -71,7 +72,10 @@ public static class AuthenticationSetup
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
             .AddPolicy(Policies.Staff, policy => policy.RequireRole(nameof(UserRole.Staff), nameof(UserRole.Admin)))
-            .AddPolicy(Policies.Admin, policy => policy.RequireRole(nameof(UserRole.Admin)));
+            .AddPolicy(Policies.Admin, policy => policy.RequireRole(nameof(UserRole.Admin)))
+            .AddPolicy(Policies.ShopTeam, policy => policy
+                .RequireRole(nameof(UserRole.Staff), nameof(UserRole.Admin))
+                .RequireAssertion(context => !context.User.HasClaim(claim => claim.Type == AppClaims.SupplierId)));
 
         return services;
     }

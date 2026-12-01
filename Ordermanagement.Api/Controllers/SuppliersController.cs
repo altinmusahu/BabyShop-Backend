@@ -8,7 +8,7 @@ public static class SuppliersController
 {
     public static void MapSuppliersController(this WebApplication app)
     {
-        var group = app.MapGroup("/api/suppliers").WithTags("Suppliers").RequireAuthorization(Policies.Staff);
+        var group = app.MapGroup("/api/suppliers").WithTags("Suppliers").RequireAuthorization(Policies.ShopTeam);
 
         group.MapGet("/", async (ISupplierService service, CancellationToken cancellationToken) =>
         {

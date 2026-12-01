@@ -28,10 +28,10 @@ public static class ReturnsController
         var staffGroup = app.MapGroup("/api/returns").WithTags("Returns").RequireAuthorization(Policies.Staff);
 
         // Admin returns list; mapped before "/{id:guid}" for clarity (the guid constraint already keeps them apart)
-        staffGroup.MapGet("/all_returns", async (IReturnService service, CancellationToken cancellationToken, ReturnStatus? status = null,
-            string? q = null, int page = 1, int pageSize = 20) =>
+        staffGroup.MapGet("/all_returns", async (ClaimsPrincipal user, IReturnService service, CancellationToken cancellationToken,
+            ReturnStatus? status = null, string? q = null, int page = 1, int pageSize = 20, Guid? supplierId = null) =>
         {
-            var result = await service.GetReturns(status, q, page, pageSize, cancellationToken);
+            var result = await service.GetReturns(status, q, page, pageSize, user.ResolveSupplierScope(supplierId), cancellationToken);
 
             return Results.Ok(result);
         });
@@ -42,7 +42,7 @@ public static class ReturnsController
             var result = await service.GetReturnById(id, cancellationToken);
 
             var order = await orderService.GetOrderById(result.OrderId, cancellationToken);
-            user.EnsureCanAccess(order.UserId);
+            await user.EnsureCanAccessOrder(result.OrderId, order.UserId, orderService, cancellationToken);
 
             return Results.Ok(result);
         });
@@ -51,16 +51,23 @@ public static class ReturnsController
             CancellationToken cancellationToken) =>
         {
             var order = await orderService.GetOrderById(orderId, cancellationToken);
-            user.EnsureCanAccess(order.UserId);
+            await user.EnsureCanAccessOrder(orderId, order.UserId, orderService, cancellationToken);
 
             var result = await service.GetReturnsForOrder(orderId, cancellationToken);
 
             return Results.Ok(result);
         });
 
-        group.MapPut("/{id:guid}/status", async (Guid id, UpdateReturnStatusRequestDto requestDto, IReturnService service,
-            CancellationToken cancellationToken) =>
+        group.MapPut("/{id:guid}/status", async (Guid id, UpdateReturnStatusRequestDto requestDto, ClaimsPrincipal user, IReturnService service,
+            IOrderService orderService, CancellationToken cancellationToken) =>
         {
+            // A supplier's account handles the returns of orders holding its products only
+            if (user.GetSupplierId() is not null)
+            {
+                var returnRequest = await service.GetReturnById(id, cancellationToken);
+                await user.EnsureCanAccessOrder(returnRequest.OrderId, null, orderService, cancellationToken);
+            }
+
             await service.UpdateStatus(id, requestDto, cancellationToken);
 
             return Results.NoContent();

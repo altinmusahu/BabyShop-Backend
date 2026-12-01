@@ -55,11 +55,12 @@ public class StockRepository(BabyShopDbContext context) : IStockRepository
 
     ///<inheritdoc />
     public async Task<PagedResponse<StockListItemResponseDto>> GetStockList(string language, string view, string? search, string? sort, int page,
-        int pageSize, CancellationToken cancellationToken)
+        int pageSize, Guid? supplierId, CancellationToken cancellationToken)
     {
         // Starts from the variants so a variant without a stock row is still listed (the sums are 0, the reorder level falls back to 0)
         var query = context.ProductVariants
             .AsNoTracking()
+            .Where(v => supplierId == null || v.Product.SupplierId == supplierId)
             .Select(v => new StockListRow
             {
                 VariantId = v.Id,
@@ -133,4 +134,12 @@ public class StockRepository(BabyShopDbContext context) : IStockRepository
         public int QuantityReserved { get; init; }
         public int ReorderLevel { get; init; }
     }
+
+    ///<inheritdoc />
+    public Task<Guid?> GetVariantSupplierId(Guid productVariantId, CancellationToken cancellationToken)
+        => context.ProductVariants
+            .AsNoTracking()
+            .Where(v => v.Id == productVariantId)
+            .Select(v => v.Product.SupplierId)
+            .FirstOrDefaultAsync(cancellationToken);
 }

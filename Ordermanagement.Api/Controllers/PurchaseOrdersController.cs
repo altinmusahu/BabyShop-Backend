@@ -10,7 +10,7 @@ public static class PurchaseOrdersController
 {
     public static void MapPurchaseOrdersController(this WebApplication app)
     {
-        var group = app.MapGroup("/api/purchase-orders").WithTags("Purchase Orders").RequireAuthorization(Policies.Staff);
+        var group = app.MapGroup("/api/purchase-orders").WithTags("Purchase Orders").RequireAuthorization(Policies.ShopTeam);
 
         group.MapGet("/", async (Guid? supplierId, PurchaseOrderStatus? status, IPurchaseOrderService service, CancellationToken cancellationToken) =>
         {

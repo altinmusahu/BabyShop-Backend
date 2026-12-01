@@ -50,7 +50,7 @@ public class StockService(IStockRepository repository) : IStockService
 
     ///<inheritdoc />
     public Task<PagedResponse<StockListItemResponseDto>> GetStockList(string language, string view, string? search, string? sort, int page,
-        int pageSize, CancellationToken cancellationToken)
+        int pageSize, Guid? supplierId, CancellationToken cancellationToken)
     {
         if (!StockListViews.Values.Contains(view))
             throw new BusinessRuleException($"View must be one of: {string.Join(", ", StockListViews.Values)}.");
@@ -61,6 +61,10 @@ public class StockService(IStockRepository repository) : IStockService
         if (pageSize is < 1 or > MaxPageSize)
             throw new BusinessRuleException($"PageSize must be between 1 and {MaxPageSize}.");
 
-        return repository.GetStockList(language, view, search, sort, page, pageSize, cancellationToken);
+        return repository.GetStockList(language, view, search, sort, page, pageSize, supplierId, cancellationToken);
     }
+
+    ///<inheritdoc />
+    public Task<Guid?> GetVariantSupplierId(Guid productVariantId, CancellationToken cancellationToken)
+        => repository.GetVariantSupplierId(productVariantId, cancellationToken);
 }

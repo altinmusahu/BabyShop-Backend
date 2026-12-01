@@ -51,7 +51,7 @@ public static class PaymentsController
             await service.UpdateStatus(id, requestDto, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapPost("/{id:guid}/refunds", async (Guid id, CreateRefundRequestDto requestDto, ClaimsPrincipal user, IPaymentService service,
             CancellationToken cancellationToken) =>
@@ -59,14 +59,14 @@ public static class PaymentsController
             var result = await service.CreateRefund(id, requestDto with { CreatedByUserId = user.GetRequiredUserId() }, cancellationToken);
 
             return Results.Created($"/api/payments/{id}/refunds", result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapGet("/{id:guid}/refunds", async (Guid id, IPaymentService service, CancellationToken cancellationToken) =>
         {
             var result = await service.GetRefunds(id, cancellationToken);
 
             return Results.Ok(result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         // Called by the payment provider, not by users. TODO: verify the provider signature before trusting the event
         group.MapPost("/webhooks/{provider}", async (PaymentProvider provider, RecordPaymentWebhookRequestDto requestDto, IPaymentService service,

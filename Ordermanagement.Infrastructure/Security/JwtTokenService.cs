@@ -1,6 +1,7 @@
 using System.Text;
 using BabyShop.Domain.Entities;
 using BabyShop.Domain.Settings;
+using BabyShop.Domain.Utils;
 using BabyShop.Domain.Utils.Services;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -17,18 +18,24 @@ public class JwtTokenService(IOptions<JwtSettings> options) : ITokenService
         var settings = options.Value;
         var expiresAt = DateTimeOffset.UtcNow.AddMinutes(settings.ExpiryMinutes);
 
+        var claims = new Dictionary<string, object>
+        {
+            [JwtRegisteredClaimNames.Sub] = user.Id.ToString(),
+            [JwtRegisteredClaimNames.Email] = user.Email,
+            [JwtRegisteredClaimNames.Jti] = Guid.NewGuid().ToString(),
+            ["role"] = user.Role.ToString()
+        };
+
+        // A supplier's account is limited to its supplier's data (see AppClaims.SupplierId)
+        if (user.SupplierId is not null)
+            claims[AppClaims.SupplierId] = user.SupplierId.Value.ToString();
+
         var descriptor = new SecurityTokenDescriptor
         {
             Issuer = settings.Issuer,
             Audience = settings.Audience,
             Expires = expiresAt.UtcDateTime,
-            Claims = new Dictionary<string, object>
-            {
-                [JwtRegisteredClaimNames.Sub] = user.Id.ToString(),
-                [JwtRegisteredClaimNames.Email] = user.Email,
-                [JwtRegisteredClaimNames.Jti] = Guid.NewGuid().ToString(),
-                ["role"] = user.Role.ToString()
-            },
+            Claims = claims,
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.Key)), SecurityAlgorithms.HmacSha256)
         };
 

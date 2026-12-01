@@ -22,6 +22,6 @@ public static class ShippingMethodsController
             var result = await service.CreateShippingMethod(requestDto, cancellationToken);
 
             return Results.Created("/api/shipping-methods", result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
     }
 }

@@ -42,12 +42,16 @@ public class ReturnRepository(BabyShopDbContext context) : IReturnRepository
 
     ///<inheritdoc />
     public async Task<PagedResponse<ReturnListItemResponseDto>> GetReturns(ReturnStatus? status, string? search, int page, int pageSize,
-        CancellationToken cancellationToken)
+        Guid? supplierId, CancellationToken cancellationToken)
     {
         var query = context.ReturnRequests.AsNoTracking();
 
         if (status is not null)
             query = query.Where(r => r.Status == status);
+
+        // A supplier sees the returns of orders holding at least one of its products
+        if (supplierId is not null)
+            query = query.Where(r => r.Order.Items.Any(i => i.ProductVariant != null && i.ProductVariant.Product.SupplierId == supplierId));
 
         if (!string.IsNullOrWhiteSpace(search))
         {

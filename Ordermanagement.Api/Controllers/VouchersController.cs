@@ -16,7 +16,7 @@ public static class VouchersController
             var result = await service.IssueVoucher(requestDto with { CreatedByUserId = user.GetRequiredUserId() }, cancellationToken);
 
             return Results.Created($"/api/vouchers/{result.Code}", result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         // Whoever has the code (e.g. a gift card) can check its balance
         group.MapGet("/{code}", async (string code, IVoucherService service, CancellationToken cancellationToken) =>
@@ -64,14 +64,14 @@ public static class VouchersController
             var result = await service.CreateCampaign(requestDto, cancellationToken);
 
             return Results.Created("/api/vouchers/campaigns", result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapGet("/campaigns", async (IVoucherService service, CancellationToken cancellationToken) =>
         {
             var result = await service.GetCampaigns(cancellationToken);
 
             return Results.Ok(result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapPost("/campaigns/claim", async (ClaimVoucherCampaignRequestDto requestDto, ClaimsPrincipal user, IVoucherService service,
             CancellationToken cancellationToken) =>

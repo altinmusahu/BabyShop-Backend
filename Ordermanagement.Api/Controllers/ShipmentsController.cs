@@ -16,7 +16,7 @@ public static class ShipmentsController
             var result = await service.CreateShipment(requestDto, cancellationToken);
 
             return Results.Created($"/api/shipments/{result.Id}", result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapPut("/{id:guid}/status", async (Guid id, UpdateShipmentStatusRequestDto requestDto, IShipmentService service,
             CancellationToken cancellationToken) =>
@@ -24,7 +24,7 @@ public static class ShipmentsController
             await service.UpdateStatus(id, requestDto, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         // Tracking: same access as the order
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, IShipmentService service, IOrderService orderService,

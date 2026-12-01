@@ -39,12 +39,20 @@ public class OrderRepository(BabyShopDbContext context) : IOrderRepository
             .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
     
     ///<inheritdoc />
-    public async Task<decimal> GetGrandTotalByDay(DateTime day,  CancellationToken cancellationToken)
+    public async Task<decimal> GetGrandTotalByDay(DateTime day,  Guid? supplierId, CancellationToken cancellationToken)
     {
-        return await context.Orders
+        var paidThatDay = context.Orders
             .AsNoTracking()
-            .Where(data => data.CreatedAt.Date == day && data.PaymentStatus == OrderPaymentStatus.Paid)
-            .SumAsync(k => k.GrandTotal, cancellationToken);
+            .Where(data => data.CreatedAt.Date == day && data.PaymentStatus == OrderPaymentStatus.Paid);
+
+        // A supplier's sales are its own lines, not the whole orders they are part of
+        if (supplierId is not null)
+            return await paidThatDay
+                .SelectMany(o => o.Items)
+                .Where(i => i.ProductVariant != null && i.ProductVariant.Product.SupplierId == supplierId)
+                .SumAsync(i => i.LineTotal, cancellationToken);
+
+        return await paidThatDay.SumAsync(k => k.GrandTotal, cancellationToken);
     }
 
     ///<inheritdoc />
@@ -89,12 +97,16 @@ public class OrderRepository(BabyShopDbContext context) : IOrderRepository
 
     ///<inheritdoc />
     public async Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, DateTime? startTime, DateTime? endTime,
-        int page, int pageSize, CancellationToken cancellationToken)
+        int page, int pageSize, Guid? supplierId, CancellationToken cancellationToken)
     {
         var query = context.Orders.AsNoTracking();
 
         if (userId is not null)
             query = query.Where(o => o.UserId == userId);
+
+        // A supplier sees the orders holding at least one of its products
+        if (supplierId is not null)
+            query = query.Where(o => o.Items.Any(i => i.ProductVariant != null && i.ProductVariant.Product.SupplierId == supplierId));
 
         if (status is not null)
             query = query.Where(o => o.Status == status);
@@ -136,14 +148,23 @@ public class OrderRepository(BabyShopDbContext context) : IOrderRepository
             .ToListAsync(cancellationToken);
 
     ///<inheritdoc />
-    public async Task<int> GetNumberOfOrders(CancellationToken cancellationToken)
+    public async Task<int> GetNumberOfOrders(Guid? supplierId, CancellationToken cancellationToken)
     {
         return await context.Orders
             .AsNoTracking()
             .Where(data => data.Status == OrderStatus.Placed)
+            .Where(o => supplierId == null || o.Items.Any(i => i.ProductVariant != null && i.ProductVariant.Product.SupplierId == supplierId))
             .CountAsync(cancellationToken);
     }
 
     ///<inheritdoc />
     public Task SaveChanges(CancellationToken cancellationToken) => context.SaveChangesAsync(cancellationToken);
+
+    ///<inheritdoc />
+    public Task<bool> HasSupplierItems(Guid orderId, Guid supplierId, CancellationToken cancellationToken)
+        => context.Orders
+            .AsNoTracking()
+            .Where(o => o.Id == orderId)
+            .SelectMany(o => o.Items)
+            .AnyAsync(i => i.ProductVariant != null && i.ProductVariant.Product.SupplierId == supplierId, cancellationToken);
 }

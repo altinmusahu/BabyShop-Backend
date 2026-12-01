@@ -33,5 +33,10 @@ public interface IStockService
     /// <param name="cancellationToken">Cancellation Token</param>
     /// <returns><seealso cref="PagedResponse{T}"/> of <seealso cref="StockListItemResponseDto"/></returns>
     Task<PagedResponse<StockListItemResponseDto>> GetStockList(string language, string view, string? search, string? sort, int page, int pageSize,
-        CancellationToken cancellationToken);
+        Guid? supplierId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The supplier of a variant's Product, or null when it has none or the variant does not exist
+    /// </summary>
+    Task<Guid?> GetVariantSupplierId(Guid productVariantId, CancellationToken cancellationToken);
 }

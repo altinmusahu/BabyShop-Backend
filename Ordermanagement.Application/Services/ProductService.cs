@@ -27,6 +27,9 @@ public class ProductService(IProductRepository repository, IFileService fileServ
         var product = Product.Create(requestDto.CategoryId, requestDto.BrandId, requestDto.Status, requestDto.VatRate, requestDto.IsOrganic,
             requestDto.IsFeatured, requestDto.PublishedAt);
 
+        if (requestDto.SupplierId is not null)
+            product.SetSupplierId(requestDto.SupplierId.Value);
+
         // ProductId is filled in by EF when the product is saved
         foreach (var item in requestDto.Translations)
         {
@@ -140,8 +143,8 @@ public class ProductService(IProductRepository repository, IFileService fileServ
 
     ///<inheritdoc />
     public Task<PagedResponse<ProductListItemResponseDto>> GetProducts(string language, Guid? categoryId, int page, int pageSize,
-        CancellationToken cancellationToken)
-        => repository.GetProducts(language, categoryId, Math.Max(page, 1), Math.Clamp(pageSize, 1, MaxPageSize), cancellationToken);
+        Guid? supplierId, CancellationToken cancellationToken)
+        => repository.GetProducts(language, categoryId, Math.Max(page, 1), Math.Clamp(pageSize, 1, MaxPageSize), supplierId, cancellationToken);
 
     ///<inheritdoc />
     public async Task<ProductDetailsResponseDto> GetProductById(Guid productId, string language, CancellationToken cancellationToken)
@@ -163,4 +166,8 @@ public class ProductService(IProductRepository repository, IFileService fileServ
     }
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    ///<inheritdoc />
+    public Task<Guid?> GetProductSupplierId(Guid productId, CancellationToken cancellationToken)
+        => repository.GetProductSupplierId(productId, cancellationToken);
 }

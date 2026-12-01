@@ -11,8 +11,10 @@ public static class StockController
     {
         var group = app.MapGroup("/api/variants/{variantId:guid}/stock").WithTags("Stock").RequireAuthorization(Policies.Staff);
 
-        group.MapGet("/", async (Guid variantId, IStockService service, CancellationToken cancellationToken) =>
+        group.MapGet("/", async (Guid variantId, ClaimsPrincipal user, IStockService service, CancellationToken cancellationToken) =>
         {
+            await user.EnsureCanReachVariant(variantId, service, cancellationToken);
+
             var result = await service.GetStock(variantId, cancellationToken);
 
             return Results.Ok(result);
@@ -21,13 +23,17 @@ public static class StockController
         group.MapPost("/adjustments", async (Guid variantId, AdjustStockRequestDto requestDto, ClaimsPrincipal user, IStockService service,
             CancellationToken cancellationToken) =>
         {
+            await user.EnsureCanReachVariant(variantId, service, cancellationToken);
+
             var result = await service.AdjustStock(variantId, requestDto with { CreatedByUserId = user.GetRequiredUserId() }, cancellationToken);
 
             return Results.Ok(result);
         });
 
-        group.MapGet("/movements", async (Guid variantId, IStockService service, CancellationToken cancellationToken) =>
+        group.MapGet("/movements", async (Guid variantId, ClaimsPrincipal user, IStockService service, CancellationToken cancellationToken) =>
         {
+            await user.EnsureCanReachVariant(variantId, service, cancellationToken);
+
             var result = await service.GetMovements(variantId, cancellationToken);
 
             return Results.Ok(result);
@@ -36,10 +42,11 @@ public static class StockController
         var listGroup = app.MapGroup("/api/stock").WithTags("Stock").RequireAuthorization(Policies.Staff);
 
         // Every variant with its stock for the admin stock screen, filtered, searched, sorted and paged in the database
-        listGroup.MapGet("/", async (string language, IStockService service, CancellationToken cancellationToken, string view = "tous",
-            string? q = null, string? sort = null, int page = 1, int pageSize = 25) =>
+        listGroup.MapGet("/", async (string language, ClaimsPrincipal user, IStockService service, CancellationToken cancellationToken, string view = "tous",
+            string? q = null, string? sort = null, int page = 1, int pageSize = 25, Guid? supplierId = null) =>
         {
-            var result = await service.GetStockList(language, view, q, sort, page, pageSize, cancellationToken);
+            var result = await service.GetStockList(language, view, q, sort, page, pageSize, user.ResolveSupplierScope(supplierId),
+                cancellationToken);
 
             return Results.Ok(result);
         });

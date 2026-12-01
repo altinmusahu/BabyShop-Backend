@@ -32,7 +32,7 @@ public interface IReturnService
     /// <param name="cancellationToken">Cancellation Token</param>
     /// <returns><seealso cref="PagedResponse{T}"/> of <seealso cref="ReturnListItemResponseDto"/></returns>
     Task<PagedResponse<ReturnListItemResponseDto>> GetReturns(ReturnStatus? status, string? search, int page, int pageSize,
-        CancellationToken cancellationToken);
+        Guid? supplierId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Changes the status of a Return Request. Receiving it puts the restock items back into stock

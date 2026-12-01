@@ -82,12 +82,15 @@ public class ProductRepository(BabyShopDbContext context) : IProductRepository
 
     ///<inheritdoc />
     public async Task<PagedResponse<ProductListItemResponseDto>> GetProducts(string language, Guid? categoryId, int page, int pageSize,
-        CancellationToken cancellationToken)
+        Guid? supplierId, CancellationToken cancellationToken)
     {
         var query = context.Products.AsNoTracking();
 
         if (categoryId is not null)
             query = query.Where(p => p.CategoryId == categoryId);
+
+        if (supplierId is not null)
+            query = query.Where(p => p.SupplierId == supplierId);
 
         var totalCount = await query.CountAsync(cancellationToken);
 
@@ -141,5 +144,13 @@ public class ProductRepository(BabyShopDbContext context) : IProductRepository
                     .OrderByDescending(i => i.IsPrimary)
                     .Select(i => new ProductImageResponseDto(i.Id, i.ProductVariantId, i.FileUrl, i.IsPrimary))
                     .ToList()))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    ///<inheritdoc />
+    public Task<Guid?> GetProductSupplierId(Guid productId, CancellationToken cancellationToken)
+        => context.Products
+            .AsNoTracking()
+            .Where(p => p.Id == productId)
+            .Select(p => p.SupplierId)
             .FirstOrDefaultAsync(cancellationToken);
 }

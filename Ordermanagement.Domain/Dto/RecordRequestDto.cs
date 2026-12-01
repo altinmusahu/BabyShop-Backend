@@ -57,7 +57,7 @@ public class RecordRequestDto
     /// Represents Creation of Product Request Dto (with its translations)
     /// </summary>
     public record CreateProductRequestDto(Guid CategoryId, Guid BrandId, string Status, decimal VatRate, bool IsOrganic, bool IsFeatured,
-        DateTimeOffset? PublishedAt, List<CreateProductTranslationRequestDto> Translations);
+        DateTimeOffset? PublishedAt, List<CreateProductTranslationRequestDto> Translations, Guid? SupplierId = null);
 
     /// <summary>
     /// Represents one translation of a Product

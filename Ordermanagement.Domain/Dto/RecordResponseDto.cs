@@ -91,7 +91,7 @@ public class RecordResponseDto
     /// Represents User Response
     /// </summary>
     public record UserResponseDto(Guid Id, string Email, bool EmailConfirmed, string FirstName, string LastName, string? PhoneNumber,
-        string PreferredLanguage, UserRole Role, UserStatus Status, bool MarketingConsent, DateTimeOffset CreatedAt);
+        string PreferredLanguage, UserRole Role, UserStatus Status, bool MarketingConsent, DateTimeOffset CreatedAt, Guid? SupplierId);
 
     /// <summary>
     /// Represents one User in the admin user list
@@ -99,7 +99,7 @@ public class RecordResponseDto
     /// <param name="OrderCount">Number of orders placed with this account</param>
     public record UserListItemResponseDto(Guid Id, string Email, bool EmailConfirmed, string FirstName, string LastName, string? PhoneNumber,
         string PreferredLanguage, UserRole Role, UserStatus Status, bool MarketingConsent, DateTimeOffset CreatedAt, DateTimeOffset? LastLoginAt,
-        int OrderCount);
+        int OrderCount, Guid? SupplierId, string? SupplierName);
 
     /// <summary>
     /// Represents a successful Login. Send AccessToken as "Authorization: Bearer {token}"

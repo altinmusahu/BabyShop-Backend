@@ -24,21 +24,21 @@ public static class CategoriesController
             await service.CreateCategoryTranslations(requestDtos, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapDelete("/delete-category", async (Guid categoryId, ICategoryService service, CancellationToken cancellationToken) =>
         {
             await service.Delete(categoryId, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapPut("/edit-category", async (UpdateCategoryTranslationRequestDto requestDto, ICategoryService service, CancellationToken cancellationToken) =>
         {
             await service.Update(requestDto, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff)
+        }).RequireAuthorization(Policies.ShopTeam)
           .Accepts<UpdateCategoryTranslationRequestDto>("application/json");
     }
 }

@@ -91,9 +91,9 @@ public class OrderService(IOrderRepository repository, IStockRepository stockRep
 
     ///<inheritdoc />
     public async Task<PagedResponse<OrderListItemResponseDto>> GetOrders(Guid? userId, OrderStatus? status, DateTime? startTime, DateTime? endTime, int page, int pageSize,
-        CancellationToken cancellationToken)
+        Guid? supplierId, CancellationToken cancellationToken)
     {
-        return await repository.GetOrders(userId, status, startTime, endTime, Math.Max(page, 1), Math.Clamp(pageSize, 1, MaxPageSize), cancellationToken);
+        return await repository.GetOrders(userId, status, startTime, endTime, Math.Max(page, 1), Math.Clamp(pageSize, 1, MaxPageSize), supplierId, cancellationToken);
     }
 
     ///<inheritdoc />
@@ -124,9 +124,9 @@ public class OrderService(IOrderRepository repository, IStockRepository stockRep
     }
 
     ///<inheritdoc />
-    public async Task<decimal?> GetGrandTotalByDay(DateTime day, CancellationToken cancellationToken)
+    public async Task<decimal?> GetGrandTotalByDay(DateTime day, Guid? supplierId, CancellationToken cancellationToken)
     {
-        var total = await repository.GetGrandTotalByDay(day, cancellationToken);
+        var total = await repository.GetGrandTotalByDay(day, supplierId, cancellationToken);
 
         if(total == 0)
         {
@@ -138,9 +138,9 @@ public class OrderService(IOrderRepository repository, IStockRepository stockRep
     }
 
     ///<inheritdoc />
-    public async Task<int> GetNumberOfOrders(CancellationToken cancellationToken)
+    public async Task<int> GetNumberOfOrders(Guid? supplierId, CancellationToken cancellationToken)
     {
-        return await repository.GetNumberOfOrders(cancellationToken);
+        return await repository.GetNumberOfOrders(supplierId, cancellationToken);
     }
 
     private static string ProductName(Product product, string language)
@@ -164,4 +164,8 @@ public class OrderService(IOrderRepository repository, IStockRepository stockRep
     private static OrderAddress ToOrderAddress(OrderAddressDto address)
         => OrderAddress.Create(address.FirstName, address.LastName, address.Company, address.Street, address.HouseNumber, address.AddressLine2,
             address.PostalCode, address.City, address.Canton, address.CountryCode, address.PhoneNumber);
+
+    ///<inheritdoc />
+    public Task<bool> HasSupplierItems(Guid orderId, Guid supplierId, CancellationToken cancellationToken)
+        => repository.HasSupplierItems(orderId, supplierId, cancellationToken);
 }

@@ -22,14 +22,14 @@ public static class AgeRangesController
             var result = await service.CreateAgeRange(requestDto, cancellationToken);
 
             return Results.Created($"/api/age-ranges/{result.Id}", result);
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
 
         group.MapPut("/edit-age-range", async (EditAgeRangeRequestDto requestDto, IAgeRangeService service, CancellationToken cancellationToken) =>
         {
             await service.EditAgeRange(requestDto, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff)
+        }).RequireAuthorization(Policies.ShopTeam)
           .Accepts<EditAgeRangeRequestDto>("application/json");
 
         group.MapDelete("/delete-age-range", async (Guid id, IAgeRangeService service, CancellationToken cancellationToken) =>
@@ -37,6 +37,6 @@ public static class AgeRangesController
             await service.DeleteAgeRange(id, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
     }
 }

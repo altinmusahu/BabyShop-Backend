@@ -42,11 +42,12 @@ public static class FilesController
             return Results.Redirect(url);
         }).AllowAnonymous();
 
+        // Deleting any stored file (logos, other suppliers' images) is for the shop team only
         group.MapDelete("/", async (string key, IFileService service, CancellationToken cancellationToken) =>
         {
             await service.Delete(key, cancellationToken);
 
             return Results.NoContent();
-        }).RequireAuthorization(Policies.Staff);
+        }).RequireAuthorization(Policies.ShopTeam);
     }
 }

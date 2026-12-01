@@ -40,10 +40,15 @@ public interface IStockRepository
     /// <param name="pageSize">Page size</param>
     /// <param name="cancellationToken">Cancellation Token</param>
     Task<PagedResponse<StockListItemResponseDto>> GetStockList(string language, string view, string? search, string? sort, int page, int pageSize,
-        CancellationToken cancellationToken);
+        Guid? supplierId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Saves pending changes
     /// </summary>
     Task SaveChanges(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The supplier of a variant's Product, or null when it has none or the variant does not exist
+    /// </summary>
+    Task<Guid?> GetVariantSupplierId(Guid productVariantId, CancellationToken cancellationToken);
 }

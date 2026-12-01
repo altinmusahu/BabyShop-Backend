@@ -39,7 +39,7 @@ public interface IUserRepository
     /// <param name="pageSize">Page size</param>
     /// <param name="cancellationToken">Cancellation Token</param>
     Task<PagedResponse<UserListItemResponseDto>> GetUsers(string? search, UserRole? role, UserStatus? status, string? sort, int page, int pageSize,
-        CancellationToken cancellationToken);
+        Guid? supplierId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Returns a tracked User that is not deleted by normalized email, or null

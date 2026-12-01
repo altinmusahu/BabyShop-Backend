@@ -47,10 +47,15 @@ public interface IProductService
     /// <summary>
     /// Gets one page of Products in a language
     /// </summary>
-    Task<PagedResponse<ProductListItemResponseDto>> GetProducts(string language, Guid? categoryId, int page, int pageSize, CancellationToken cancellationToken);
+    Task<PagedResponse<ProductListItemResponseDto>> GetProducts(string language, Guid? categoryId, int page, int pageSize, Guid? supplierId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Gets a Product with its variants and images in a language
     /// </summary>
     Task<ProductDetailsResponseDto> GetProductById(Guid productId, string language, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The supplier of a Product, or null when it has none or does not exist
+    /// </summary>
+    Task<Guid?> GetProductSupplierId(Guid productId, CancellationToken cancellationToken);
 }

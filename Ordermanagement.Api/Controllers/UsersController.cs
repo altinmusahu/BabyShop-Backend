@@ -14,11 +14,11 @@ public static class UsersController
         var group = app.MapGroup("/api/users").WithTags("Users");
 
         // Admin user list: filtered, searched, sorted and paged in the database. Pass role=Customer for customers only
-        group.MapGet("/", async (IUserService service, CancellationToken cancellationToken, string? q = null, UserRole? role = null,
-            UserStatus? status = null, string? sort = null, int page = 1, int pageSize = 25) =>
+        group.MapGet("/", async (ClaimsPrincipal user, IUserService service, CancellationToken cancellationToken, string? q = null,
+            UserRole? role = null, UserStatus? status = null, string? sort = null, int page = 1, int pageSize = 25, Guid? supplierId = null) =>
         {
-
-            var result = await service.GetUsers(q, role, status, sort, page, pageSize, cancellationToken);
+            // A supplier's account lists its own supplier's accounts only (and so no customers)
+            var result = await service.GetUsers(q, role, status, sort, page, pageSize, user.ResolveSupplierScope(supplierId), cancellationToken);
 
             return Results.Ok(result);
         }).RequireAuthorization(Policies.Staff);

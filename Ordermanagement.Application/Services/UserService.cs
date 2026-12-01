@@ -86,14 +86,21 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
     {
         var filter = PredicateBuilder.New<User>();
 
-        filter = filter.And(u => u.Email == requestDto.Email);
+        var normalizedEmail = requestDto.Email.Trim().ToUpperInvariant();
+
+        filter = filter.And(u => u.NormalizedEmail == normalizedEmail);
         filter = filter.And(u => u.IsDeleted == false);
-        //filter = filter.And(u => u.Role.ToString() == "Admin" || u.Role.ToString() == "Staff");
+        // Compared as enums: Role.ToString() does not translate to SQL
+        //filter = filter.And(u => u.Role == UserRole.Admin || u.Role == UserRole.Staff);
 
-        var user = await repository.GetUserByPredicate(filter, cancellationToken);
+        var user = await repository.GetUserByPredicate(filter, cancellationToken)
+            ?? throw new UnauthorizedException("Wrong email or password.");
 
-        if (user?.PasswordHash is null && user?.LastLoginAt is null)
+        if (user.PasswordHash is null && user.LastLoginAt is null)
         {
+            if (user.Status != UserStatus.Active)
+                throw new ForbiddenException("This account is suspended.");
+
             return new LoginResponseDto("no-token", DateTimeOffset.UtcNow, user.Id, user.Role, user.SupplierId);
 
         } else
@@ -118,8 +125,17 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
 
         filter = filter.And(u => u.Id == requestDto.UserId);
         filter = filter.And(u => !u.IsDeleted);
+        filter = filter.And(u => u.Role == UserRole.Admin || u.Role == UserRole.Staff);
 
-        var user = await repository.GetUserByPredicate(filter, cancellationToken);
+        var user = await repository.GetUserByPredicate(filter, cancellationToken)
+            ?? throw new UnauthorizedException("This account does not exist.");
+
+        // Only the very first password: otherwise anyone who knows an account's id could take it over
+        if (user.PasswordHash is not null || user.LastLoginAt is not null)
+            throw new BusinessRuleException("This account already has a password. Sign in with it.");
+
+        if (user.Status != UserStatus.Active)
+            throw new ForbiddenException("This account is suspended.");
 
         user.SetPasswordHash(passwordHasher.Hash(requestDto.Password));
         user.RecordLogin();
@@ -135,7 +151,7 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
 
     ///<inheritdoc />
     public Task<PagedResponse<UserListItemResponseDto>> GetUsers(string? search, UserRole? role, UserStatus? status, string? sort, int page,
-        int pageSize, CancellationToken cancellationToken)
+        int pageSize, Guid? supplierId, CancellationToken cancellationToken)
     {
         if (page < 1)
             throw new BusinessRuleException("Page must be 1 or higher.");
@@ -143,7 +159,7 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
         if (pageSize is < 1 or > MaxPageSize)
             throw new BusinessRuleException($"PageSize must be between 1 and {MaxPageSize}.");
 
-        return repository.GetUsers(search, role, status, sort, page, pageSize, cancellationToken);
+        return repository.GetUsers(search, role, status, sort, page, pageSize, supplierId, cancellationToken);
     }
 
     ///<inheritdoc />

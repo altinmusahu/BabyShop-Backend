@@ -53,7 +53,7 @@ public class ReturnService(IReturnRepository repository, IStockRepository stockR
 
     ///<inheritdoc />
     public Task<PagedResponse<ReturnListItemResponseDto>> GetReturns(ReturnStatus? status, string? search, int page, int pageSize,
-        CancellationToken cancellationToken)
+        Guid? supplierId, CancellationToken cancellationToken)
     {
         if (page < 1)
             throw new BusinessRuleException("Page must be 1 or higher.");
@@ -61,7 +61,7 @@ public class ReturnService(IReturnRepository repository, IStockRepository stockR
         if (pageSize is < 1 or > MaxPageSize)
             throw new BusinessRuleException($"PageSize must be between 1 and {MaxPageSize}.");
 
-        return repository.GetReturns(status, search, page, pageSize, cancellationToken);
+        return repository.GetReturns(status, search, page, pageSize, supplierId, cancellationToken);
     }
 
     ///<inheritdoc />
