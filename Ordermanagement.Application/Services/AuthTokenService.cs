@@ -9,8 +9,15 @@ public class AuthTokenService : IAuthTokenService
 {
     public void ClearAccessToken(HttpResponse response)
     {
-        response.Cookies.Delete("access_token");
-
+        response.Cookies.Delete(
+            "access_token",
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Path = "/"
+            });
     }
 
     public void SetAccessToken(HttpResponse response, LoginResponseDto tokenResponse)

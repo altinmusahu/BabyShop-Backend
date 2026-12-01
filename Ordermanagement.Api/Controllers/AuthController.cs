@@ -47,5 +47,12 @@ public static class AuthController
 
             return Results.Ok(result);
         });
+
+        group.MapPost("/logout", (IAuthTokenService authTokenService, HttpResponse response) =>
+        {
+            authTokenService.ClearAccessToken(response);
+
+            return Results.NoContent();
+        });
     }
 }
