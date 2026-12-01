@@ -36,11 +36,7 @@ public static class AuthController
 
             authTokenService.SetAccessToken(response, result);
 
-            return Results.Ok(new
-            {
-                result.UserId,
-                result.Role
-            });
+            return Results.Ok(result);
         });
 
         group.MapPost("/signup_and_login", async (SignupAsStaffRequestDto requestDto, IUserService service, IAuthTokenService authTokenService, HttpResponse response, CancellationToken cancellationToken) =>
