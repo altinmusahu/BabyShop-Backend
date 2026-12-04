@@ -141,4 +141,11 @@ public class User
     public void SetRole(UserRole role) => Role = role;
     public void SetSupplierId(Guid supplierId) => SupplierId = supplierId;
     public void SetPasswordHash(string passwordHash) => PasswordHash = passwordHash;
+    public void ConfirmEmail() => EmailConfirmed = true;
+
+    /// <summary>
+    /// Lets the User sign in with an external provider (Google, Apple) from now on
+    /// </summary>
+    public void LinkExternalLogin(ExternalLoginProvider provider, string providerKey)
+        => ExternalLogins.Add(ExternalLogin.Create(Id, provider, providerKey));
 }

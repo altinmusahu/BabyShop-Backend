@@ -30,6 +30,21 @@ public static class AuthController
             });
         });
 
+        // "Sign in with Google" button and One Tap: the browser sends the Google ID token, the API sets the access_token cookie
+        group.MapPost("/google",
+            async (GoogleLoginRequestDto requestDto, IUserService service, IAuthTokenService authTokenService, HttpResponse response, CancellationToken cancellationToken) =>
+        {
+            var result = await service.LoginWithGoogle(requestDto, cancellationToken);
+
+            authTokenService.SetAccessToken(response, result);
+
+            return Results.Ok(new
+            {
+                result.UserId,
+                result.Role
+            });
+        });
+
         group.MapPost("/login_admin",  async (LoginRequestDto requestDto, IUserService service, IAuthTokenService authTokenService, HttpResponse response, CancellationToken cancellationToken) =>
         {
             var result = await service.LoginByAdminPanel(requestDto, cancellationToken);

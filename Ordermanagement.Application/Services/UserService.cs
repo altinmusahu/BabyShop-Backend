@@ -10,9 +10,12 @@ using static BabyShop.Domain.Dto.RecordResponseDto;
 
 namespace BabyShop.Application.Services;
 
-public class UserService(IUserRepository repository, IPasswordHasher passwordHasher, ITokenService tokenService) : IUserService
+public class UserService(IUserRepository repository, IPasswordHasher passwordHasher, ITokenService tokenService,
+    IGoogleTokenValidator googleTokenValidator) : IUserService
 {
     private const int MinPasswordLength = 8;
+    private const int MaxNameLength = 100;
+    private static readonly string[] ShopLanguages = ["fr", "de", "it", "en"];
     private const int MaxPageSize = 100;
 
     ///<inheritdoc />
@@ -80,6 +83,67 @@ public class UserService(IUserRepository repository, IPasswordHasher passwordHas
 
         return tokenService.CreateToken(user);
     }
+
+    ///<inheritdoc />
+    public async Task<LoginResponseDto> LoginWithGoogle(GoogleLoginRequestDto requestDto, CancellationToken cancellationToken)
+    {
+        var google = await googleTokenValidator.Validate(requestDto.Credential);
+
+        // 1. Signed in with this Google account before
+        var user = await repository.GetUserByExternalLogin(ExternalLoginProvider.Google, google.Subject, cancellationToken);
+
+        if (user is null)
+        {
+            // Without a verified address anyone could claim someone else's account
+            if (!google.EmailVerified || string.IsNullOrWhiteSpace(google.Email))
+                throw new UnauthorizedException("This Google account has no verified email address.");
+
+            var email = google.Email.Trim();
+            var normalizedEmail = email.ToUpperInvariant();
+
+            // 2. An account with the same address: Google has verified the address, so it is the same person
+            var filter = PredicateBuilder.New<User>();
+            filter = filter.And(u => u.NormalizedEmail == normalizedEmail);
+            filter = filter.And(u => !u.IsDeleted);
+
+            user = await repository.GetUserByPredicate(filter, cancellationToken);
+
+            if (user is null)
+            {
+                // A deleted account keeps its address (unique index), so it cannot be reused
+                if (await repository.EmailExists(normalizedEmail, cancellationToken))
+                    throw new BusinessRuleException("An account with this email already exists.");
+
+                // 3. A new Customer, without a password
+                var language = ShopLanguages.Contains(requestDto.PreferredLanguage) ? requestDto.PreferredLanguage! : "fr";
+                var firstName = Truncate(google.FirstName ?? email.Split('@')[0]);
+                var lastName = Truncate(google.LastName ?? string.Empty);
+
+                user = User.Create(email, null, firstName, lastName, null, language, false);
+                user.SetRole(UserRole.Customer);
+                user.ConfirmEmail();
+                user.LinkExternalLogin(ExternalLoginProvider.Google, google.Subject);
+                user.RecordLogin();
+
+                await repository.CreateUser(user, cancellationToken);
+
+                return tokenService.CreateToken(user);
+            }
+
+            user.LinkExternalLogin(ExternalLoginProvider.Google, google.Subject);
+            user.ConfirmEmail();
+        }
+
+        if (user.Status != UserStatus.Active)
+            throw new ForbiddenException("This account is suspended.");
+
+        user.RecordLogin();
+        await repository.SaveChanges(cancellationToken);
+
+        return tokenService.CreateToken(user);
+    }
+
+    private static string Truncate(string value) => value.Length <= MaxNameLength ? value : value[..MaxNameLength];
 
     ///<inheritdoc />
     public async Task<LoginResponseDto> LoginByAdminPanel(LoginRequestDto requestDto, CancellationToken cancellationToken)

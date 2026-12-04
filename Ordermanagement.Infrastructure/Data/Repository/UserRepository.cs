@@ -42,7 +42,8 @@ public class UserRepository(BabyShopDbContext context, ILogger<User> logger) : I
             .AsNoTracking()
             .Where(u => u.Id == userId && !u.IsDeleted)
             .Select(u => new UserResponseDto(u.Id, u.Email, u.EmailConfirmed, u.FirstName, u.LastName, u.PhoneNumber, u.PreferredLanguage, u.Role,
-                u.Status, u.MarketingConsent, u.CreatedAt, u.SupplierId))
+                u.Status, u.MarketingConsent, u.CreatedAt, u.SupplierId,
+                u.ExternalLogins.Any(l => l.Provider == ExternalLoginProvider.Google)))
             .FirstOrDefaultAsync(cancellationToken);
 
     ///<inheritdoc />
@@ -107,6 +108,11 @@ public class UserRepository(BabyShopDbContext context, ILogger<User> logger) : I
             .Where(predicate)
             .FirstOrDefaultAsync();
     }
+
+    ///<inheritdoc />
+    public Task<User?> GetUserByExternalLogin(ExternalLoginProvider provider, string providerKey, CancellationToken cancellationToken)
+        => context.Users.FirstOrDefaultAsync(
+            u => !u.IsDeleted && u.ExternalLogins.Any(l => l.Provider == provider && l.ProviderKey == providerKey), cancellationToken);
 
     ///<inheritdoc />
     public Task<User?> GetUser(Guid userId, CancellationToken cancellationToken)

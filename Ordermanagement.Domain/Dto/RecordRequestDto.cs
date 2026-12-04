@@ -119,6 +119,13 @@ public class RecordRequestDto
     public record LoginRequestDto(string Email, string Password);
 
     /// <summary>
+    /// Represents a Login with Google
+    /// </summary>
+    /// <param name="Credential">Google ID token from Google Identity Services ("Sign in with Google" button or One Tap)</param>
+    /// <param name="PreferredLanguage">Shop language, used when the account is created by this login (fr, de, it, en)</param>
+    public record GoogleLoginRequestDto(string Credential, string? PreferredLanguage);
+
+    /// <summary>
     /// Represents changing the Role of a User (admin only)
     /// </summary>
     public record ChangeUserRoleRequestDto(UserRole Role);

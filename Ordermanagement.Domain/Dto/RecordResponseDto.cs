@@ -91,7 +91,8 @@ public class RecordResponseDto
     /// Represents User Response
     /// </summary>
     public record UserResponseDto(Guid Id, string Email, bool EmailConfirmed, string FirstName, string LastName, string? PhoneNumber,
-        string PreferredLanguage, UserRole Role, UserStatus Status, bool MarketingConsent, DateTimeOffset CreatedAt, Guid? SupplierId);
+        string PreferredLanguage, UserRole Role, UserStatus Status, bool MarketingConsent, DateTimeOffset CreatedAt, Guid? SupplierId,
+        bool GoogleLinked);
 
     /// <summary>
     /// Represents one User in the admin user list

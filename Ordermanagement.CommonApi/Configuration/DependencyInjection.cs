@@ -26,6 +26,10 @@ public static class DependencyInjection
 
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
+        // "Sign in with Google": only the public client id is needed to check Google ID tokens
+        services.Configure<GoogleSettings>(configuration.GetSection(GoogleSettings.SectionName));
+        services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
+
         // File storage: the "Storage" section wins, otherwise the AWS_* variables Railway adds for a connected bucket
         services.AddOptions<StorageSettings>()
             .Bind(configuration.GetSection(StorageSettings.SectionName))

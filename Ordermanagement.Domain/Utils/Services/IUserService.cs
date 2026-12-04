@@ -23,6 +23,12 @@ public interface IUserService
     Task<LoginResponseDto> Login(LoginRequestDto requestDto, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Signs in with a Google ID token. Finds the User by their Google account, otherwise links the account with the same
+    /// verified email, otherwise creates a Customer. Returns an access token
+    /// </summary>
+    Task<LoginResponseDto> LoginWithGoogle(GoogleLoginRequestDto requestDto, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Login By Admin Panel
     /// </summary>
     /// <param name="requestDto">request dto</param>

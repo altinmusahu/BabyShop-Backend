@@ -47,6 +47,11 @@ public interface IUserRepository
     Task<User> GetUserByPredicate(ExpressionStarter<User> predicate, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Returns a tracked User that is not deleted and signs in with this external login, or null
+    /// </summary>
+    Task<User?> GetUserByExternalLogin(ExternalLoginProvider provider, string providerKey, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Returns a tracked User that is not deleted for changes, or null
     /// </summary>
     Task<User?> GetUser(Guid userId, CancellationToken cancellationToken);
