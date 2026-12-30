@@ -67,7 +67,8 @@ public class ShopApi : WebApplicationFactory<Program>, IAsyncLifetime
             ["Payrexx:Instance"] = $"https://{FakePayrexx.Instance}.payrexx.com/",
             ["Payrexx:ApiKey"] = FakePayrexx.ApiKey,
             ["Payrexx:StatusCacheSeconds"] = "0",
-            ["Resend:ApiKey"] = FakeResend.ApiKey
+            ["Resend:ApiKey"] = FakeResend.ApiKey,
+            ["Shop:AllowedReturnOrigins"] = Shop
         };
 
         foreach (var (key, value) in Settings)
