@@ -1,5 +1,6 @@
 using BabyShop.Domain.Entities;
 using BabyShop.Domain.Enums;
+using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Utils.Repositories;
 using Microsoft.EntityFrameworkCore;
 using static BabyShop.Domain.Dto.RecordResponseDto;
@@ -8,6 +9,8 @@ namespace BabyShop.Infrastructure.Data.Repository;
 
 public class PaymentRepository(BabyShopDbContext context) : IPaymentRepository
 {
+    private const int MaxChangeAttempts = 3;
+
     ///<inheritdoc />
     public Task<Order?> GetOrder(Guid orderId, CancellationToken cancellationToken)
         => context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
@@ -61,6 +64,45 @@ public class PaymentRepository(BabyShopDbContext context) : IPaymentRepository
         await context.PaymentWebhookEvents.AddAsync(webhookEvent, cancellationToken);
 
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    ///<inheritdoc />
+    public Task<Order?> GetOrderWithPayments(Guid orderId, CancellationToken cancellationToken)
+        => context.Orders
+            .AsNoTracking()
+            .Include(o => o.Payments)
+            .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+
+    ///<inheritdoc />
+    public async Task<T> ChangeOrder<T>(Guid orderId, Func<Order, Task<T>> change, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            // Nothing read before the lock may be used after it
+            context.ChangeTracker.Clear();
+
+            await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+            await context.Database.ExecuteSqlAsync($"SELECT 1 FROM \"Orders\" WHERE \"Id\" = {orderId} FOR UPDATE", cancellationToken);
+
+            var order = await context.Orders
+                .Include(o => o.Payments)
+                .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken) ?? throw new NotFoundException(nameof(Order), orderId);
+
+            var result = await change(order);
+
+            try
+            {
+                await context.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+
+                return result;
+            }
+            catch (DbUpdateConcurrencyException) when (attempt < MaxChangeAttempts)
+            {
+                // Staff changed the Payment at the same moment (see Payment.RowVersion): decide again with the new values
+            }
+        }
     }
 
     ///<inheritdoc />

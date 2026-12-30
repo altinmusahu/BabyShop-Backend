@@ -57,6 +57,17 @@ public interface IPaymentRepository
     Task CreateWebhookEvent(PaymentWebhookEvent webhookEvent, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Returns an Order with its Payments (read only), or null
+    /// </summary>
+    Task<Order?> GetOrderWithPayments(Guid orderId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Changes an Order and its Payments while no other request can: locks the Order, loads it with its Payments, runs the change and
+    /// saves everything in one transaction. The change may run again if a Payment was changed without the lock. Returns its result
+    /// </summary>
+    Task<T> ChangeOrder<T>(Guid orderId, Func<Order, Task<T>> change, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Saves pending changes
     /// </summary>
     Task SaveChanges(CancellationToken cancellationToken);

@@ -646,6 +646,64 @@ namespace BabyShop.DatabaseMigration.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BabyShop.Domain.Entities.OrderEmail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Resends")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("OrderId", "Kind")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "NextAttemptAt");
+
+                    b.ToTable("OrderEmails", (string)null);
+                });
+
             modelBuilder.Entity("BabyShop.Domain.Entities.OrderItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -820,6 +878,12 @@ namespace BabyShop.DatabaseMigration.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -834,6 +898,10 @@ namespace BabyShop.DatabaseMigration.Migrations
 
                     b.HasIndex("Provider", "ProviderPaymentId")
                         .IsUnique();
+
+                    b.HasIndex(new[] { "OrderId" }, "IX_Payments_OrderId_OpenPayrexx")
+                        .IsUnique()
+                        .HasFilter("\"Provider\" = 'Payrexx' AND \"Status\" = 'Pending'");
 
                     b.ToTable("Payments", null, t =>
                         {
@@ -2519,6 +2587,25 @@ namespace BabyShop.DatabaseMigration.Migrations
                     b.Navigation("ShippingMethod");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BabyShop.Domain.Entities.OrderEmail", b =>
+                {
+                    b.HasOne("BabyShop.Domain.Entities.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BabyShop.Domain.Entities.Payment", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Payment");
                 });
 
             modelBuilder.Entity("BabyShop.Domain.Entities.OrderItem", b =>

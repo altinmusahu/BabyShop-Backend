@@ -4,7 +4,8 @@ public enum PaymentProvider
 {
     Stripe,
     Datatrans,
-    Manual
+    Manual,
+    Payrexx
 }
 
 public enum PaymentMethod

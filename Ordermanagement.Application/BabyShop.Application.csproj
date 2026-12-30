@@ -16,6 +16,17 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.2" />
+    <!-- Exactly this version: it is MIT licensed, 6.5 and later are AGPL or paid -->
+    <PackageReference Include="PDFsharp" Version="[6.2.4]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="OrderEmails\Assets\*.png;OrderEmails\Assets\*.ttf" LogicalName="OrderEmails.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BabyShop.Tests" />
   </ItemGroup>
 
 </Project>

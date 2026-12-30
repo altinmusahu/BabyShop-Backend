@@ -36,7 +36,17 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
 
+        // uint + IsRowVersion maps to PostgreSQL's xmin system column (no extra column is created)
+        builder.Property(k => k.RowVersion).IsRowVersion();
+
         builder.HasIndex(k => new { k.Provider, k.ProviderPaymentId }).IsUnique();
+
+        // An order has one open Payrexx page at a time, also when two requests ask for one at once
+        builder.HasIndex(k => k.OrderId, "IX_Payments_OrderId_OpenPayrexx")
+            .IsUnique()
+            .HasFilter("\"Provider\" = 'Payrexx' AND \"Status\" = 'Pending'");
+
+        builder.HasIndex(k => k.OrderId);
 
         builder.HasKey(k => k.Id);
     }

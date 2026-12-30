@@ -1,3 +1,4 @@
+using System.Globalization;
 using BabyShop.Domain.Utils.Exceptions;
 using BabyShop.Domain.Enums;
 
@@ -5,6 +6,13 @@ namespace BabyShop.Domain.Entities;
 
 public class Payment
 {
+    /// <summary>
+    /// The storefront's old Node server stored Payrexx payments as Manual with this prefix before the Gateway id
+    /// </summary>
+    public const string LegacyPayrexxPrefix = "payrexx:";
+
+    private const string TestSuffix = " (test)";
+
     /// <summary>
     /// Primary Key
     /// </summary>
@@ -96,7 +104,44 @@ public class Payment
     /// </summary>
     public DateTimeOffset? CapturedAt { get; private set; }
 
+    /// <summary>
+    /// Row Version (concurrency token, mapped to PostgreSQL xmin)
+    /// </summary>
+    public uint RowVersion { get; private set; }
+
     public ICollection<Refund> Refunds { get; private set; } = new List<Refund>();
+
+    /// <summary>
+    /// Whether the money arrived, also when it was refunded later
+    /// </summary>
+    public bool IsSettled => Status is PaymentStatus.Captured or PaymentStatus.PartiallyRefunded or PaymentStatus.Refunded;
+
+    /// <summary>
+    /// Whether it was paid in the provider's test mode
+    /// </summary>
+    public bool IsTest => ProviderStatus?.EndsWith(TestSuffix, StringComparison.Ordinal) == true;
+
+    /// <summary>
+    /// Whether it was paid on a Payrexx page, including the payments stored by the old Node server
+    /// </summary>
+    public bool IsPayrexx => Provider == PaymentProvider.Payrexx
+        || (Provider == PaymentProvider.Manual && ProviderPaymentId?.StartsWith(LegacyPayrexxPrefix, StringComparison.Ordinal) == true);
+
+    /// <summary>
+    /// Id of the Payrexx Gateway, or null if this is not a Payrexx payment or the id is unusable
+    /// </summary>
+    public long? PayrexxGatewayId
+    {
+        get
+        {
+            if (!IsPayrexx)
+                return null;
+
+            var id = Provider == PaymentProvider.Manual ? ProviderPaymentId![LegacyPayrexxPrefix.Length..] : ProviderPaymentId;
+
+            return long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var gatewayId) ? gatewayId : null;
+        }
+    }
 
     private Payment() { }
 
@@ -130,6 +175,41 @@ public class Payment
         if (status == PaymentStatus.Captured)
             CapturedAt ??= DateTimeOffset.UtcNow;
     }
+
+    /// <summary>
+    /// Records what the provider confirmed. It only moves forward (paid, partly refunded, refunded), so a late or repeated
+    /// answer changes nothing. Returns false if there was nothing new to record
+    /// </summary>
+    public bool Settle(PaymentStatus status, string providerStatus, bool isTest, string? cardBrand, DateTimeOffset? paidAt)
+    {
+        if (SettledRank(status) <= SettledRank(Status))
+            return false;
+
+        CapturedAt ??= paidAt?.ToUniversalTime() ?? DateTimeOffset.UtcNow;
+        UpdateStatus(status, isTest ? providerStatus + TestSuffix : providerStatus, null, null, cardBrand, null);
+
+        if (status == PaymentStatus.Refunded)
+            RefundedAmount = Amount;
+
+        return true;
+    }
+
+    /// <summary>
+    /// The customer got a newer payment page. Not final: if the provider confirms this payment later, that still counts
+    /// </summary>
+    public void Replace()
+    {
+        if (!IsSettled)
+            Status = PaymentStatus.Cancelled;
+    }
+
+    private static int SettledRank(PaymentStatus status) => status switch
+    {
+        PaymentStatus.Captured => 1,
+        PaymentStatus.PartiallyRefunded => 2,
+        PaymentStatus.Refunded => 3,
+        _ => 0
+    };
 
     public void AddRefund(decimal amount)
     {

@@ -264,6 +264,25 @@ public class RecordResponseDto
         string? ProviderRefundId, DateTimeOffset? ProcessedAt, DateTimeOffset CreatedAt);
 
     /// <summary>
+    /// Represents an opened online payment
+    /// </summary>
+    /// <param name="Status">"redirect", or "paid" when there is nothing left to pay</param>
+    /// <param name="RedirectUrl">Payment page to send the customer to</param>
+    public record PaymentSessionResponseDto(string Status, string? RedirectUrl);
+
+    /// <summary>
+    /// Represents how the online payment of an Order stands
+    /// </summary>
+    /// <param name="Status">"paid", "pending", "failed" or "none"</param>
+    public record PaymentSessionStatusResponseDto(string Status);
+
+    /// <summary>
+    /// Represents an e-mail of an Order and whether it was sent
+    /// </summary>
+    public record OrderEmailResponseDto(Guid Id, Guid OrderId, OrderEmailKind Kind, OrderEmailStatus Status, int Attempts, DateTimeOffset? SentAt,
+        string? LastError, DateTimeOffset CreatedAt);
+
+    /// <summary>
     /// Represents Shipping Method Response (name in the requested language)
     /// </summary>
     public record ShippingMethodResponseDto(Guid Id, string Code, ShippingCarrier Carrier, string? Name, string? Description, decimal Price,

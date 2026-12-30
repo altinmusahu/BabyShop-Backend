@@ -287,6 +287,14 @@ public class RecordRequestDto
     public record RecordPaymentWebhookRequestDto(string EventId, string EventType, string Payload);
 
     /// <summary>
+    /// Represents opening an online payment page for an Order
+    /// </summary>
+    /// <param name="Method">Twint, ApplePay, Card, PostFinance or Any</param>
+    /// <param name="VoucherCode">Not used: a voucher is redeemed with /api/vouchers/{code}/redeem before paying</param>
+    /// <param name="ReturnUrl">The shop's confirmation page of this Order</param>
+    public record StartPaymentSessionRequestDto(string? Method, string? VoucherCode, string? ReturnUrl);
+
+    /// <summary>
     /// Represents Creation of Shipping Method Request Dto (with its translations)
     /// </summary>
     public record CreateShippingMethodRequestDto(string Code, ShippingCarrier Carrier, decimal Price, decimal? FreeShippingThreshold, int MinDeliveryDays,

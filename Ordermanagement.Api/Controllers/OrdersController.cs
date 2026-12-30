@@ -79,5 +79,55 @@ public static class OrdersController
 
             return Results.Ok(result);
         }).AllowAnonymous();
+
+        // Opens the payment page. The storefront sends the customer to the returned url
+        group.MapPost("/{id:guid}/payment-session", async (Guid id, StartPaymentSessionRequestDto requestDto, ClaimsPrincipal user,
+            HttpResponse response, IOrderService service, IPaymentSessionService paymentService, CancellationToken cancellationToken) =>
+        {
+            var order = await service.GetOrderById(id, cancellationToken);
+            user.EnsureCanPay(order.UserId);
+
+            var result = await paymentService.StartSession(id, requestDto, cancellationToken);
+            response.Headers.CacheControl = "no-store";
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        // The confirmation page asks this every few seconds until the order is paid
+        group.MapGet("/{id:guid}/payment-session", async (Guid id, ClaimsPrincipal user, HttpResponse response, IOrderService service,
+            IPaymentSessionService paymentService, CancellationToken cancellationToken) =>
+        {
+            var order = await service.GetOrderById(id, cancellationToken);
+            user.EnsureCanPay(order.UserId);
+
+            var result = await paymentService.GetStatus(id, cancellationToken);
+            response.Headers.CacheControl = "no-store";
+
+            return Results.Ok(result);
+        }).AllowAnonymous();
+
+        // The invoice and the thank-you of a paid order: whether they were sent
+        group.MapGet("/{id:guid}/emails", async (Guid id, IOrderEmailService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetEmails(id, cancellationToken);
+
+            return Results.Ok(result);
+        }).RequireAuthorization(Policies.Admin);
+
+        // Sends both to the customer again
+        group.MapPost("/{id:guid}/emails", async (Guid id, IOrderEmailService service, CancellationToken cancellationToken) =>
+        {
+            var result = await service.SendAgain(id, cancellationToken);
+
+            return Results.Accepted($"/api/orders/{id}/emails", result);
+        }).RequireAuthorization(Policies.Admin);
+
+        // After the e-mail setup was fixed (key, domain): everything that was refused until then
+        group.MapPost("/emails/retry-failed", async (IOrderEmailService service, CancellationToken cancellationToken) =>
+        {
+            var count = await service.RetryFailed(cancellationToken);
+
+            return Results.Ok(new { count });
+        }).RequireAuthorization(Policies.Admin);
     }
 }

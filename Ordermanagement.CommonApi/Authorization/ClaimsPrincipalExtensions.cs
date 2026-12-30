@@ -87,4 +87,16 @@ public static class ClaimsPrincipalExtensions
 
         user.EnsureOwnerOrStaff(ownerUserId);
     }
+
+    /// <summary>
+    /// Paying: a guest order is open to whoever has its id; a member's order only to that member or an administrator
+    /// </summary>
+    public static void EnsureCanPay(this ClaimsPrincipal user, Guid? ownerUserId)
+    {
+        if (ownerUserId is null || user.IsInRole(nameof(UserRole.Admin)))
+            return;
+
+        if (user.GetRequiredUserId() != ownerUserId)
+            throw new ForbiddenException();
+    }
 }

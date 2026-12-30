@@ -164,6 +164,11 @@ public class Order
 
     public ICollection<Shipment> Shipments { get; private set; } = new List<Shipment>();
 
+    /// <summary>
+    /// Whether the money arrived, also when it was refunded later
+    /// </summary>
+    public bool IsPaid => PaymentStatus is OrderPaymentStatus.Paid or OrderPaymentStatus.PartiallyRefunded or OrderPaymentStatus.Refunded;
+
     private Order() { }
 
     private Order(Guid? userId, string email, string language, string currency, Guid? shippingMethodId, string? shippingMethodName,

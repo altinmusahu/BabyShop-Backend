@@ -1,4 +1,5 @@
 using BabyShop.Application.Services;
+using BabyShop.CommonApi.BackgroundServices;
 using BabyShop.Domain.Settings;
 using BabyShop.Domain.Utils.Repositories;
 using BabyShop.Domain.Utils.Services;
@@ -46,6 +47,29 @@ public static class DependencyInjection
         services.AddSingleton<IFileStorage, S3FileStorage>();
         services.AddScoped<IFileService, FileService>();
 
+        // Online payment and the e-mails of paid orders. Both stay off until their keys are set (see StartupWarnings)
+        services.Configure<ShopSettings>(configuration.GetSection(ShopSettings.SectionName));
+        services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
+        services.Configure<PayrexxSettings>(configuration.GetSection(PayrexxSettings.SectionName));
+        services.Configure<ResendSettings>(configuration.GetSection(ResendSettings.SectionName));
+        services.AddMemoryCache();
+
+        services.AddHttpClient<IPayrexxClient, PayrexxClient>(client =>
+            {
+                client.BaseAddress = new Uri(PayrexxClient.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(8);
+            })
+            .RedactLoggedHeaders([PayrexxClient.ApiKeyHeader]);
+
+        services.AddHttpClient<IEmailSender, ResendEmailSender>(client =>
+            {
+                client.BaseAddress = new Uri(ResendEmailSender.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(20);
+            })
+            .RedactLoggedHeaders(["Authorization"]);
+
+        services.AddHostedService<OrderEmailBackgroundService>();
+
         // Repositories
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IBrandRepository, BrandRepository>();
@@ -63,6 +87,7 @@ public static class DependencyInjection
         services.AddScoped<IVoucherRepository, VoucherRepository>();
         services.AddScoped<ICouponRepository, CouponRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
+        services.AddScoped<IOrderEmailRepository, OrderEmailRepository>();
         services.AddScoped<IShippingMethodRepository, ShippingMethodRepository>();
         services.AddScoped<IShipmentRepository, ShipmentRepository>();
 
@@ -83,6 +108,8 @@ public static class DependencyInjection
         services.AddScoped<IVoucherService, VoucherService>();
         services.AddScoped<ICouponService, CouponService>();
         services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IPaymentSessionService, PaymentSessionService>();
+        services.AddScoped<IOrderEmailService, OrderEmailService>();
         services.AddScoped<IShippingMethodService, ShippingMethodService>();
         services.AddScoped<IShipmentService, ShipmentService>();
         services.AddScoped<IAuthTokenService, AuthTokenService>();

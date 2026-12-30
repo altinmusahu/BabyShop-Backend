@@ -54,6 +54,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+// A body that cannot be read is answered with ProblemDetails too (400), not with an empty response
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+
 builder.Services.AddBabyShop(builder.Configuration);
 builder.Services.AddBabyShopAuthentication(builder.Configuration);
 
@@ -101,4 +104,9 @@ app.MapShippingMethodsController();
 app.MapShipmentsController();
 app.MapFilesController();
 
+app.LogMissingSettings();
+
 app.Run();
+
+// Lets the tests start the API
+public partial class Program;
