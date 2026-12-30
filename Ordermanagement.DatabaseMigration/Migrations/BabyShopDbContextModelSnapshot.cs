@@ -1602,6 +1602,62 @@ namespace BabyShop.DatabaseMigration.Migrations
                     b.ToTable("ShippingMethodTranslations", (string)null);
                 });
 
+            modelBuilder.Entity("BabyShop.Domain.Entities.StockAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProductVariantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Restarts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductVariantId", "Email")
+                        .IsUnique()
+                        .HasFilter("\"Status\" <> 'Sent'");
+
+                    b.HasIndex("Status", "NextAttemptAt");
+
+                    b.ToTable("StockAlerts", (string)null);
+                });
+
             modelBuilder.Entity("BabyShop.Domain.Entities.StockItems", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2879,6 +2935,17 @@ namespace BabyShop.DatabaseMigration.Migrations
                         .IsRequired();
 
                     b.Navigation("ShippingMethod");
+                });
+
+            modelBuilder.Entity("BabyShop.Domain.Entities.StockAlert", b =>
+                {
+                    b.HasOne("BabyShop.Domain.Entities.ProductVariant", "ProductVariant")
+                        .WithMany()
+                        .HasForeignKey("ProductVariantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductVariant");
                 });
 
             modelBuilder.Entity("BabyShop.Domain.Entities.StockItems", b =>

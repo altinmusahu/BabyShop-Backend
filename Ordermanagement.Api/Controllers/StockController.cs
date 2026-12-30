@@ -39,6 +39,17 @@ public static class StockController
             return Results.Ok(result);
         });
 
+        // "Tell me when it's back" on a sold-out size. The e-mail is in the customer's language (Accept-Language)
+        app.MapPost("/api/variants/{variantId:guid}/stock-alerts", async (Guid variantId, CreateStockAlertRequestDto requestDto, HttpRequest request,
+            IStockAlertService service, CancellationToken cancellationToken) =>
+        {
+            var languages = request.GetTypedHeaders().AcceptLanguage.OrderByDescending(l => l.Quality ?? 1).Select(l => l.Value.ToString());
+
+            await service.CreateAlert(variantId, requestDto, languages, cancellationToken);
+
+            return Results.NoContent();
+        }).WithTags("Stock").AllowAnonymous();
+
         var listGroup = app.MapGroup("/api/stock").WithTags("Stock").RequireAuthorization(Policies.Staff);
 
         // Every variant with its stock for the admin stock screen, filtered, searched, sorted and paged in the database

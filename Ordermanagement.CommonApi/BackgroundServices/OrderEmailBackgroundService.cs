@@ -6,7 +6,8 @@ using Microsoft.Extensions.Logging;
 namespace BabyShop.CommonApi.BackgroundServices;
 
 /// <summary>
-/// Sends the queued e-mails of paid orders, so that a payment never waits for an e-mail
+/// Sends the queued e-mails of paid orders, so that a payment never waits for an e-mail, and then the alerts of variants that are back
+/// in stock. Looking at the stock here covers every way it can go up: deliveries, returns, cancelled orders and changes by hand
 /// </summary>
 public class OrderEmailBackgroundService(IServiceScopeFactory scopeFactory, ILogger<OrderEmailBackgroundService> logger) : BackgroundService
 {
@@ -24,6 +25,7 @@ public class OrderEmailBackgroundService(IServiceScopeFactory scopeFactory, ILog
                 await using var scope = scopeFactory.CreateAsyncScope();
 
                 await scope.ServiceProvider.GetRequiredService<IOrderEmailService>().SendDueEmails(stoppingToken);
+                await scope.ServiceProvider.GetRequiredService<IStockAlertService>().SendDueAlerts(stoppingToken);
             }
             catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {

@@ -122,10 +122,11 @@ public static class OrdersController
             return Results.Accepted($"/api/orders/{id}/emails", result);
         }).RequireAuthorization(Policies.Admin);
 
-        // After the e-mail setup was fixed (key, domain): everything that was refused until then
-        group.MapPost("/emails/retry-failed", async (IOrderEmailService service, CancellationToken cancellationToken) =>
+        // After the e-mail setup was fixed (key, domain): everything that was refused until then, stock alerts too
+        group.MapPost("/emails/retry-failed", async (IOrderEmailService service, IStockAlertService stockAlertService,
+            CancellationToken cancellationToken) =>
         {
-            var count = await service.RetryFailed(cancellationToken);
+            var count = await service.RetryFailed(cancellationToken) + await stockAlertService.RetryFailed(cancellationToken);
 
             return Results.Ok(new { count });
         }).RequireAuthorization(Policies.Admin);

@@ -16,6 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using Ordermanagement.Domain.Entities;
 
 namespace BabyShop.Tests.Support;
 
@@ -122,6 +123,30 @@ public class ShopApi : WebApplicationFactory<Program>, IAsyncLifetime
         return user;
     });
 
+    /// <summary>
+    /// A product with one variant and its stock
+    /// </summary>
+    public Task<ProductVariant> AddVariant(int stock = 0, string name = "Body", string? size = "62", string? color = "Bleu") => Db(async db =>
+    {
+        var category = Category.Create(0, null);
+        var brand = Brand.Create("Brand", $"{Guid.NewGuid():N}", null);
+        db.AddRange(category, brand);
+        await db.SaveChangesAsync();
+
+        var product = Product.Create(category.Id, brand.Id, "Active", 8.1m, false, false, null);
+        db.Add(product);
+        await db.SaveChangesAsync();
+
+        var variant = ProductVariant.Create(product.Id, $"{Guid.NewGuid():N}"[..13], null, size, color, 19.90m, null, 0);
+        db.AddRange(variant, ProductTranslations.Create(product.Id, "fr", name, null, null, null),
+            ProductTranslations.Create(product.Id, "de", $"{name} (de)", null, null, null));
+        await db.SaveChangesAsync();
+        db.Add(StockItems.Create(variant.Id, stock, 0, 0));
+        await db.SaveChangesAsync();
+
+        return variant;
+    });
+
     public Task AddPayment(Payment payment) => Db(async db =>
     {
         db.Payments.Add(payment);
@@ -171,6 +196,7 @@ public class ShopApi : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IOrderEmailService>().SendDueEmails(CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<IStockAlertService>().SendDueAlerts(CancellationToken.None);
     }
 
     /// <summary>

@@ -11,10 +11,10 @@ namespace BabyShop.Tests;
 public class MigrationScriptTests
 {
     /// <summary>
-    /// The script that is run by hand on the server, on a database with an order paid through the old Node server
+    /// The scripts that are run by hand on the server, in their order, on a database with an order paid through the old Node server
     /// </summary>
     [Fact]
-    public async Task The_script_brings_the_live_database_up_to_date()
+    public async Task The_scripts_bring_the_live_database_up_to_date()
     {
         var connectionString = await TestDatabase.Create("20261201000329_AddedSupplierIdInOrder");
         var order = TestOrders.Create();
@@ -26,17 +26,16 @@ public class MigrationScriptTests
             await context.SaveChangesAsync();
         }
 
-        var script = await File.ReadAllTextAsync(Path.Combine(Path.GetDirectoryName(ThisFile())!,
-            "../Ordermanagement.DatabaseMigration/Scripts/AddPayrexxAndOrderEmails.sql"));
+        var folder = Path.Combine(Path.GetDirectoryName(ThisFile())!, "../Ordermanagement.DatabaseMigration/Scripts");
 
         await using (var connection = new NpgsqlConnection(connectionString))
         {
             await connection.OpenAsync();
 
-            // Running it twice does no harm
-            for (var i = 0; i < 2; i++)
+            // Running one twice does no harm
+            foreach (var script in new[] { "AddPayrexxAndOrderEmails", "AddPayrexxAndOrderEmails", "AddStockAlerts", "AddStockAlerts" })
             {
-                await using var command = new NpgsqlCommand(script, connection);
+                await using var command = new NpgsqlCommand(await File.ReadAllTextAsync(Path.Combine(folder, $"{script}.sql")), connection);
                 await command.ExecuteNonQueryAsync();
             }
         }

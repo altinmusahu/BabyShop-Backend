@@ -91,6 +91,11 @@ public class RecordRequestDto
     public record AdjustStockRequestDto(int QuantityChange, StockMovementType Type, string? Note, Guid? CreatedByUserId);
 
     /// <summary>
+    /// Represents asking for an e-mail when a sold-out Variant is back in stock
+    /// </summary>
+    public record CreateStockAlertRequestDto(string? Email);
+
+    /// <summary>
     /// Represents Creation of Product Review Request Dto
     /// </summary>
     public record CreateProductReviewRequestDto(Guid UserId, Guid? OrderItemId, int Rating, string? Title, string? Body, string Language);

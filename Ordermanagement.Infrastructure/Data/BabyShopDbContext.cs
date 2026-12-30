@@ -24,6 +24,7 @@ public class BabyShopDbContext : DbContext
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<StockItems> StockItems => Set<StockItems>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<StockAlert> StockAlerts => Set<StockAlert>();
     public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
 
     // Customers

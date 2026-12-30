@@ -31,13 +31,15 @@ public static partial class OrderEmailComposer
         };
     }
 
-    /// <summary>
-    /// A subject is one line, whatever the customer typed as a name
-    /// </summary>
     private static string Subject(OrderEmailView view, string text)
-        => LineBreaks().Replace(view.IsTest ? $"[TEST] {text}" : text, " ");
+        => OneLine(view.IsTest ? $"[TEST] {text}" : text);
 
-    private static EmailAttachment Picture(string name) => new($"{name}.png", "image/png", EmailAssets.Read($"{name}.png"), name);
+    /// <summary>
+    /// A subject is one line, whatever people typed as a name
+    /// </summary>
+    internal static string OneLine(string text) => LineBreaks().Replace(text, " ");
+
+    internal static EmailAttachment Picture(string name) => new($"{name}.png", "image/png", EmailAssets.Read($"{name}.png"), name);
 
     [GeneratedRegex(@"\p{Cc}+")]
     private static partial Regex LineBreaks();

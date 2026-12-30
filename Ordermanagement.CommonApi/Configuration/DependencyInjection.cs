@@ -88,6 +88,7 @@ public static class DependencyInjection
         services.AddScoped<ICouponRepository, CouponRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<IOrderEmailRepository, OrderEmailRepository>();
+        services.AddScoped<IStockAlertRepository, StockAlertRepository>();
         services.AddScoped<IShippingMethodRepository, ShippingMethodRepository>();
         services.AddScoped<IShipmentRepository, ShipmentRepository>();
 
@@ -110,6 +111,7 @@ public static class DependencyInjection
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IPaymentSessionService, PaymentSessionService>();
         services.AddScoped<IOrderEmailService, OrderEmailService>();
+        services.AddScoped<IStockAlertService, StockAlertService>();
         services.AddScoped<IShippingMethodService, ShippingMethodService>();
         services.AddScoped<IShipmentService, ShipmentService>();
         services.AddScoped<IAuthTokenService, AuthTokenService>();

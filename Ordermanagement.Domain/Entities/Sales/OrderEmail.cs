@@ -1,4 +1,5 @@
 using BabyShop.Domain.Enums;
+using BabyShop.Domain.Utils;
 
 namespace BabyShop.Domain.Entities;
 
@@ -8,18 +9,7 @@ namespace BabyShop.Domain.Entities;
 /// </summary>
 public class OrderEmail
 {
-    /// <summary>
-    /// After this many tries (about two days) an e-mail counts as failed
-    /// </summary>
-    private const int MaxAttempts = 50;
-
     private const int MaxErrorLength = 500;
-
-    private static readonly TimeSpan[] RetryDelays =
-    [
-        TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(30),
-        TimeSpan.FromHours(1)
-    ];
 
     /// <summary>
     /// Primary Key
@@ -124,10 +114,10 @@ public class OrderEmail
     {
         LastError = Shorten(error);
 
-        if (Attempts >= MaxAttempts)
+        if (Attempts >= EmailRetry.MaxAttempts)
             Status = OrderEmailStatus.Failed;
         else
-            NextAttemptAt = DateTimeOffset.UtcNow + RetryDelays[Math.Clamp(Attempts - 1, 0, RetryDelays.Length - 1)];
+            NextAttemptAt = DateTimeOffset.UtcNow + EmailRetry.DelayAfter(Attempts);
     }
 
     /// <summary>

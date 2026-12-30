@@ -12,3 +12,10 @@ public enum OrderEmailStatus
     Sent,
     Failed
 }
+
+public enum StockAlertStatus
+{
+    Waiting,
+    Sent,
+    Failed
+}
