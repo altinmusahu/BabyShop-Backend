@@ -58,17 +58,22 @@ public class StockAlertService(IStockAlertRepository repository, IEmailSender em
     }
 
     ///<inheritdoc />
-    public async Task SendDueAlerts(CancellationToken cancellationToken)
+    public async Task<bool> SendDueAlerts(CancellationToken cancellationToken)
     {
         if (!emailSender.IsConfigured)
-            return;
+            return false;
 
-        for (var i = 0; i < MaxPerRound && await repository.ClaimNextDue(Reservation, cancellationToken) is { } alert; i++)
+        for (var i = 0; i < MaxPerRound; i++)
         {
+            if (await repository.ClaimNextDue(Reservation, cancellationToken) is not { } alert)
+                return false;
+
             await Send(alert, cancellationToken);
 
             await repository.SaveChanges(cancellationToken);
         }
+
+        return true;
     }
 
     ///<inheritdoc />

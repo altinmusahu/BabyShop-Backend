@@ -88,6 +88,22 @@ public class StockAlertTests(ShopApi api) : IClassFixture<ShopApi>
     }
 
     [Fact]
+    public async Task Many_people_waiting_are_served_in_several_rounds()
+    {
+        var variant = await api.AddVariant();
+        var emails = Enumerable.Range(0, 25).Select(_ => NewEmail()).ToList();
+        await Task.WhenAll(emails.Select(email => Ask(variant.Id, email)));
+        await Deliver(variant.Id);
+
+        await using var scope = api.Services.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IStockAlertService>();
+
+        Assert.True(await service.SendDueAlerts(CancellationToken.None));
+        Assert.False(await service.SendDueAlerts(CancellationToken.None));
+        Assert.All(emails, email => Assert.Single(api.Resend.To(email)));
+    }
+
+    [Fact]
     public async Task A_cancelled_order_brings_the_stock_back()
     {
         var variant = await api.AddVariant();
@@ -242,4 +258,29 @@ public class StockAlertResendDownTests(ShopApi api) : IClassFixture<ShopApi>
 
     private Task SkipWaiting() => api.Db(db => db.StockAlerts.ExecuteUpdateAsync(set => set
         .SetProperty(a => a.NextAttemptAt, DateTimeOffset.UtcNow.AddMinutes(-1))));
+}
+
+public class StockAlertBackgroundTests(StockAlertBackgroundTests.Api api) : IClassFixture<StockAlertBackgroundTests.Api>
+{
+    public class Api : OrderEmailBackgroundTests.Api
+    {
+        protected override Dictionary<string, string> Settings => new() { ["Email:StockAlertSeconds"] = "1" };
+    }
+
+    [Fact]
+    public async Task Adding_stock_by_hand_sends_the_alert_by_itself()
+    {
+        var variant = await api.AddVariant();
+        const string email = "zoe@example.com";
+        await api.Browser().PostAsJsonAsync($"/api/variants/{variant.Id}/stock-alerts", new { email });
+
+        var admin = api.Browser(await api.AddUser(UserRole.Admin));
+        var answer = await admin.PostAsJsonAsync($"/api/variants/{variant.Id}/stock/adjustments", new { quantityChange = 5, type = "Adjustment" });
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+
+        for (var i = 0; i < 150 && api.Resend.To(email).Count == 0; i++)
+            await Task.Delay(100);
+
+        Assert.Single(api.Resend.To(email));
+    }
 }

@@ -11,9 +11,9 @@ public interface IStockAlertService
     Task CreateAlert(Guid productVariantId, CreateStockAlertRequestDto requestDto, IEnumerable<string> languages, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Sends the alerts whose Variant is in stock again, a limited number at a time
+    /// Sends the alerts whose Variant is in stock again, a limited number at a time. Returns whether there may be more
     /// </summary>
-    Task SendDueAlerts(CancellationToken cancellationToken);
+    Task<bool> SendDueAlerts(CancellationToken cancellationToken);
 
     /// <summary>
     /// Lets every alert that failed wait again. Returns how many
